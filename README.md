@@ -136,9 +136,6 @@ TRIPSYC/
 └── *.css          # Shared and page-specific styles
 ```
 
-## License
 
-No license has been added yet. Add a `LICENSE` file before granting others permission to reuse or distribute this project.
-=======
 # TripSyc
 >>>>>>> 88dd097650f2355bc83da4082615cf183ba352a3
