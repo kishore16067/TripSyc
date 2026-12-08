@@ -1,0 +1,63 @@
+const env = require("../config/env");
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>\"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;",
+  })[character]);
+}
+
+async function sendTripInvitation({ to, recipientName, inviterName, tripName, inviteCode }) {
+  if (!env.RESEND_API_KEY || !env.EMAIL_FROM) {
+    const error = new Error("Email invitations are not configured. Set RESEND_API_KEY and EMAIL_FROM in backend/.env.");
+    error.status = 503;
+    throw error;
+  }
+
+  const inviteUrl = new URL("dashboard.html?invite=" + encodeURIComponent(inviteCode), env.APP_BASE_URL + "/").toString();
+  const safeName = escapeHtml(recipientName);
+  const safeInviter = escapeHtml(inviterName);
+  const safeTrip = escapeHtml(tripName);
+  let response;
+  try {
+    response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + env.RESEND_API_KEY,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: env.EMAIL_FROM,
+        to: [to],
+        subject: safeInviter + " invited you to " + safeTrip,
+        html: `<p>Hi ${safeName},</p><p>${safeInviter} invited you to join the trip <strong>${safeTrip}</strong> on Tripsyc.</p><p><a href="${escapeHtml(inviteUrl)}">View the invitation and join the trip</a></p><p>Invite code: <strong>${escapeHtml(inviteCode)}</strong></p>`,
+        text: `Hi ${recipientName},\n\n${inviterName} invited you to join the trip "${tripName}" on Tripsyc.\n\nOpen the invitation: ${inviteUrl}\nInvite code: ${inviteCode}`,
+      }),
+      signal: AbortSignal.timeout(15000),
+    });
+  } catch (error) {
+    console.error("Invitation email request failed:", error.name || "NetworkError");
+    const failure = new Error("The email provider could not be reached. Please try again.");
+    failure.status = 502;
+    throw failure;
+  }
+
+  if (!response.ok) {
+    console.error("Resend rejected an invitation email (HTTP " + response.status + ").");
+    const failure = new Error(response.status === 401 || response.status === 403
+      ? "The email provider rejected its API credentials or sender configuration. Check RESEND_API_KEY and EMAIL_FROM."
+      : "The email provider could not accept this invitation. Check the sender and recipient settings, then try again.");
+    failure.status = 502;
+    throw failure;
+  }
+
+  const result = await response.json().catch(() => ({}));
+  if (!result.id) {
+    console.error("Resend returned success without an email id.");
+    const failure = new Error("The email provider did not confirm acceptance. Please try again.");
+    failure.status = 502;
+    throw failure;
+  }
+  return { provider: "resend", id: result.id };
+}
+
+module.exports = { sendTripInvitation };

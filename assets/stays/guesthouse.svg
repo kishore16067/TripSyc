@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e8dcc0"/>
+      <stop offset="100%" stop-color="#f1e8d4"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <circle cx="510" cy="86" r="32" fill="#d8432a" stroke="#1c2a39" stroke-width="5"/>
+  <polygon points="320,98 165,175 475,175" fill="#2e6b5e" stroke="#1c2a39" stroke-width="6"/>
+  <rect x="185" y="175" width="270" height="120" fill="#fffaf0" stroke="#1c2a39" stroke-width="6"/>
+  <rect x="215" y="198" width="54" height="44" fill="#9cc7d6" stroke="#1c2a39" stroke-width="4"/>
+  <rect x="371" y="198" width="54" height="44" fill="#9cc7d6" stroke="#1c2a39" stroke-width="4"/>
+  <rect x="292" y="215" width="56" height="80" fill="#e9b43a" stroke="#1c2a39" stroke-width="5"/>
+  <rect y="294" width="640" height="66" fill="#1c2a39"/>
+  <text x="320" y="335" text-anchor="middle" font-family="monospace" font-size="18" font-weight="700" fill="#fffaf0">GUEST HOUSE · ILLUSTRATION</text>
+</svg>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your profile · Tripsyc</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="interact.css">
+  <link rel="stylesheet" href="chatbot.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="logo" href="index.html"><i></i>Tripsyc</a>
+      <nav class="nav">
+        <a href="dashboard.html">My Trips</a>
+        <a href="planner.html">Smart Planner</a><a href="explore.html">Explore</a>
+        <a href="eco.html">Eco &amp; Impact</a>
+        <a href="stays.html">Find Stays</a>
+        <a href="memories.html">Memories</a>
+        <a href="login.html">Logout</a>
+      </nav>
+    </div>
+  </header>
+  <div class="app">
+    <aside class="rail">
+      <span class="label">Travel desk</span>
+      <a href="dashboard.html">My Trips</a>
+      <a href="planner.html">Smart Planner</a><a href="explore.html">Explore</a>
+      <a href="eco.html">Eco &amp; Impact</a>
+      <a href="stays.html">Find Stays</a>
+      <a href="memories.html">Memories</a>
+      <a href="trip.html">Trip planner</a>
+      <span class="label">Account</span>
+      <a href="login.html">Logout</a>
+    </aside>
+    <main class="main">
+      <header>
+        <div>
+          <p class="hand">your account</p>
+          <h1>Your profile</h1>
+          <p class="muted" id="profile-email"></p>
+        </div>
+      </header>
+      <form class="addbox" id="profile-form" style="max-width:680px">
+        <h2>Personal details</h2>
+        <div class="field">
+          <label class="label" for="profile-name">Full name</label>
+          <div class="in"><input id="profile-name" name="name" type="text" minlength="2" maxlength="80" required></div>
+        </div>
+        <div class="field">
+          <label class="label" for="profile-city">Home city</label>
+          <div class="in"><input id="profile-city" name="city" type="text" maxlength="80" placeholder="Where do you usually fly from?"></div>
+        </div>
+        <button class="btn" type="submit">Save profile</button>
+        <p id="profile-status" class="muted" role="status" hidden></p>
+      </form>
+    </main>
+  </div>
+  <script src="api-config.js"></script>
+  <script src="app.js"></script>
+  <script src="chatbot.js"></script>
+  <script src="theme.js"></script>
+</body>
+</html>
+

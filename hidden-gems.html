@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Find quieter nature, culture and adventure destinations in India and around the world.">
+  <title>Hidden Gems · Tripsyc</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="interact.css">
+  <link rel="stylesheet" href="explore.css">
+  <link rel="stylesheet" href="chatbot.css">
+  <link rel="stylesheet" href="hidden-gems.css">
+  <link rel="stylesheet" href="premium.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+</head>
+<body class="hidden-gems-page">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="logo" href="index.html"><i></i>Tripsyc</a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="dashboard.html">My Trips</a>
+        <a href="explore.html">Explore</a>
+        <a class="on" href="hidden-gems.html">Hidden gems</a>
+        <a href="eco.html">Eco &amp; Impact</a>
+        <a href="stays.html">Find Stays</a>
+        <a href="memories.html">Memories</a>
+        <a href="login.html">Logout</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="app">
+    <aside class="rail" aria-label="Travel desk">
+      <span class="label">Travel desk</span>
+      <a href="dashboard.html">My Trips</a>
+      <a href="explore.html">Explore</a>
+      <a class="on" href="hidden-gems.html">Hidden gems</a>
+      <a href="eco.html">Eco &amp; Impact</a>
+      <a href="stays.html">Find Stays</a>
+      <a href="memories.html">Memories</a>
+      <a href="trip.html">Trip planner</a>
+      <a href="translator.html">Translator</a>
+      <span class="label">Account</span>
+      <a href="login.html">Logout</a>
+    </aside>
+
+    <main class="main hg-main">
+      <header class="hg-heading">
+        <div>
+          <p class="hand">Go a little further</p>
+          <h1>Find your <em>quiet corner.</em></h1>
+          <p class="muted">Explore nature-led places, locally shared finds and routes worth taking your time over.</p>
+        </div>
+        <a class="btn hg-submit-jump" href="#submit-destination">Share a hidden gem</a>
+      </header>
+
+      <div class="hg-notice" id="hg-notice" role="status" aria-live="polite" hidden></div>
+
+      <section class="hg-filter-card" aria-label="Filter destinations">
+        <div class="hg-filters">
+          <label>State or region
+            <select id="hg-state"><option value="">All regions</option></select>
+          </label>
+          <label>Indicative daily budget
+            <select id="hg-budget">
+              <option value="">Any budget</option>
+              <option value="low">Under ₹2,000</option>
+              <option value="mid">₹2,000–₹5,000</option>
+              <option value="high">Over ₹5,000</option>
+            </select>
+          </label>
+          <label class="hg-search-label">Search places
+            <input id="hg-search" type="search" placeholder="Try Coorg or forest" autocomplete="off">
+          </label>
+        </div>
+        <div class="hg-filter-chips" role="group" aria-label="Travel interests">
+          <label><input type="checkbox" value="adventure"><span>Adventure</span></label>
+          <label><input type="checkbox" value="nature"><span>Nature</span></label>
+          <label><input type="checkbox" value="relaxation"><span>Relaxation</span></label>
+          <label><input type="checkbox" value="less-crowded"><span>Less-crowded destinations</span></label>
+          <button type="button" class="hg-clear" id="hg-clear-filters">Clear filters</button>
+        </div>
+      </section>
+
+      <section class="hg-content-grid" aria-label="Destinations and selected place details">
+        <div>
+          <div class="hg-results-head"><div><span class="label">India and beyond</span><h2>Places to explore</h2></div><span id="hg-count" class="hg-count" aria-live="polite"></span></div>
+          <div id="hg-results" class="hg-results" aria-live="polite"></div>
+          <p class="hg-photo-credit">Curated destination photos use available Wikipedia page images; the local landscape illustration is used when a page image is unavailable. Community photos appear after review.</p>
+        </div>
+        <aside class="hg-detail-column">
+          <section class="hg-detail-card" id="hg-selected" aria-labelledby="hg-selected-title">
+            <span class="hg-detail-icon" aria-hidden="true">⌖</span>
+            <span class="label">Selected destination</span>
+            <h2 id="hg-selected-title">Choose a place</h2>
+            <p id="hg-selected-description" class="muted">Select a destination to see its current weather, forecast and suggested activities.</p>
+            <div id="hg-selected-meta" class="hg-selected-meta"></div>
+            <p class="hg-crowd-note" id="hg-crowd-note">Crowd information is not available as reliable live data. Quiet-place labels are editorial picks, not crowd measurements.</p>
+          </section>
+          <section class="hg-weather-card" aria-labelledby="hg-weather-title">
+            <div class="hg-section-heading"><div><span class="label">Open-Meteo</span><h3 id="hg-weather-title">Weather outlook</h3></div><span class="hg-weather-mark" aria-hidden="true">☼</span></div>
+            <div id="hg-weather" class="hg-weather-content"><p class="muted">Choose a destination to load live weather.</p></div>
+          </section>
+        </aside>
+      </section>
+
+      <section class="hg-map-section" aria-labelledby="hg-map-title">
+        <div class="hg-map-header"><div><span class="label">OpenStreetMap</span><h2 id="hg-map-title">Plan a route and nearby stops</h2><p class="muted">Road distances and times come from OSRM where a route is available. Costs and CO₂ are estimates.</p></div></div>
+        <form id="hg-route-form" class="hg-route-form">
+          <label>Starting location<input id="hg-start" name="start" placeholder="City, station or address" required maxlength="180"></label>
+          <label>Transport estimate<select id="hg-mode" name="mode"><option value="petrolCar">Petrol car</option><option value="dieselCar">Diesel car</option><option value="electricCar">Electric car</option></select></label>
+          <label>Travellers<input id="hg-travellers" name="travellers" type="number" min="1" max="20" value="1" required></label>
+          <button class="btn" type="submit">Compare routes</button>
+        </form>
+        <div id="hg-route-status" class="hg-inline-status" role="status" aria-live="polite"></div>
+        <div class="hg-map-grid">
+          <div id="hg-map" class="hg-map" role="region" aria-label="Map showing selected destination, route and nearby places"></div>
+          <div class="hg-map-side">
+            <div id="hg-routes" class="hg-routes"><p class="muted">Choose a destination and starting location to compare driving routes.</p></div>
+            <div class="hg-nearby-block"><div class="hg-section-heading"><div><span class="label">OpenStreetMap · Overpass</span><h3>Nearby places</h3></div></div><div id="hg-nearby" class="hg-nearby"><p class="muted">Select a destination to search for attractions, stays, restaurants and essential services nearby.</p></div></div>
+          </div>
+        </div>
+        <p class="hg-attribution">Map © OpenStreetMap contributors · Directions © OSRM · Place data © OpenStreetMap contributors · Weather by Open-Meteo. Check local opening hours, access and emergency contacts before travel.</p>
+      </section>
+
+      <section class="hg-community-grid">
+        <section class="hg-submit-card" id="submit-destination" aria-labelledby="hg-submit-title">
+          <div class="hg-section-heading"><div><span class="label">Community discoveries</span><h2 id="hg-submit-title">Share a hidden gem</h2></div><span class="hg-detail-icon" aria-hidden="true">✦</span></div>
+          <p class="muted">Sign in to suggest a place. New submissions stay private until an admin approves them.</p>
+          <form id="hg-submit-form" class="hg-submit-form" enctype="multipart/form-data">
+            <label>Destination name<input name="name" required minlength="2" maxlength="100" placeholder="e.g. Agumbe"></label>
+            <div class="hg-form-row"><label>State or region<input name="state" maxlength="100" placeholder="Karnataka"></label><label>Country<input name="country" required minlength="2" maxlength="100" value="India"></label></div>
+            <label>Description<textarea name="description" required minlength="20" maxlength="1500" rows="4" placeholder="What makes this place special? Include practical, respectful travel tips."></textarea></label>
+            <div class="hg-form-row"><label>Indicative daily budget (₹/person)<input name="budgetPerDay" type="number" min="0" max="1000000" step="100" placeholder="Optional"></label><label>Interests<select name="interests"><option value="nature">Nature</option><option value="adventure">Adventure</option><option value="relaxation">Relaxation</option><option value="less-crowded">Less-crowded pick</option></select></label></div>
+            <div class="hg-form-row"><label>Latitude<input name="latitude" type="number" min="-90" max="90" step="any" placeholder="Optional"></label><label>Longitude<input name="longitude" type="number" min="-180" max="180" step="any" placeholder="Optional"></label></div>
+            <label class="hg-file-label">Destination image (JPEG, PNG, or WebP · max 8 MB)<input name="image" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+            <button class="btn" type="submit">Submit for review</button>
+          </form>
+          <div id="hg-my-submissions" class="hg-my-submissions" aria-live="polite"></div>
+        </section>
+
+        <section class="hg-admin-card" id="hg-admin" aria-labelledby="hg-admin-title" hidden>
+          <div class="hg-section-heading"><div><span class="label">Admin moderation</span><h2 id="hg-admin-title">Review submissions</h2></div><button type="button" class="hg-refresh" id="hg-admin-refresh">Refresh</button></div>
+          <div id="hg-admin-queue" class="hg-admin-queue"><p class="muted">Loading review queue…</p></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script src="api-config.js"></script>
+  <script src="data/hidden-gems.js"></script>
+  <script src="app.js"></script>
+  <script src="chatbot.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="hidden-gems.js"></script>
+  <script src="theme.js"></script>
+</body>
+</html>

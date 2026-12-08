@@ -1,0 +1,422 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id              String                @id @default(uuid())
+  name            String
+  email           String                @unique
+  city            String                @default("")
+  currentTripId   String?
+  passwordHash    String
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+  sessions        Session[]
+  ownedTrips      Trip[]                @relation("TripOwner")
+  memberships     TripMember[]
+  savedDestinations SavedDestination[]
+  conversations   ChatConversation[]
+  savedStays      SavedStay[]
+  stayReviews     StayReview[]
+  memoryAlbums    MemoryAlbum[]
+  travelMemories  TravelMemory[]
+  ecoActivities   EcoActivity[]
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Trip {
+  id            String             @id
+  ownerId       String
+  name          String
+  destination   String             @default("")
+  country       String             @default("")
+  groupSize     Int                @default(1)
+  startDate     DateTime?
+  endDate       DateTime?
+  budget        Decimal            @default(0)
+  currency      String             @default("INR")
+  tier          String             @default("mid-range")
+  moods         Json             @default("[]")
+  permissions   String             @default("everyone")
+  inviteCode    String             @unique
+  notes         String             @default("")
+  plannerData   String?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  owner         User               @relation("TripOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  members       TripMember[]
+  stops         ItineraryStop[]
+  ideas         TripIdea[]
+  polls         TripPoll[]
+  expenses      Expense[]
+  packingItems  PackingItem[]
+  tasks         TripTask[]
+  announcements TripAnnouncement[]
+  checklist     TripChecklistItem[]
+  travelDetails TripTravelDetail[]
+  conversations ChatConversation[]
+  savedStays    SavedStay[]
+  memoryAlbums  MemoryAlbum[]
+  ecoActivities EcoActivity[]
+
+  @@index([ownerId, updatedAt])
+}
+
+model TripMember {
+  id        String   @id @default(uuid())
+  tripId    String
+  userId    String?
+  name      String   @default("")
+  email     String
+  role      String   @default("member")
+  status    String   @default("invited")
+  joinedAt  DateTime?
+  trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@unique([tripId, email])
+  @@index([userId])
+}
+
+model ItineraryStop {
+  id        String   @id
+  tripId    String
+  day       Int      @default(1)
+  time      String   @default("")
+  activity  String
+  notes     String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId, day])
+}
+
+model TripIdea {
+  id        String   @id
+  tripId    String
+  text      String
+  category  String   @default("activity")
+  author    String   @default("")
+  createdAt DateTime @default(now())
+  trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  votes     TripIdeaVote[]
+
+  @@index([tripId, createdAt])
+}
+
+model TripIdeaVote {
+  ideaId String
+  voter  String
+  idea   TripIdea @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+
+  @@id([ideaId, voter])
+}
+
+model TripPoll {
+  id        String        @id
+  tripId    String
+  question  String
+  category  String        @default("general")
+  createdAt DateTime      @default(now())
+  trip      Trip          @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  options   TripPollOption[]
+
+  @@index([tripId, createdAt])
+}
+
+model TripPollOption {
+  id     String       @id
+  pollId String
+  text   String
+  poll   TripPoll     @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  votes  TripPollVote[]
+}
+
+model TripPollVote {
+  optionId String
+  voter    String
+  option   TripPollOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+
+  @@id([optionId, voter])
+}
+
+model Expense {
+  id          String         @id
+  tripId      String
+  title       String
+  amount      Decimal
+  currency    String         @default("INR")
+  category    String         @default("other")
+  paidBy      String         @default("")
+  date        DateTime?
+  createdAt   DateTime       @default(now())
+  trip        Trip           @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  shares      ExpenseShare[]
+
+  @@index([tripId, date])
+}
+
+model ExpenseShare {
+  expenseId String
+  member    String
+  amount    Decimal
+  expense   Expense  @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+
+  @@id([expenseId, member])
+}
+
+model PackingItem {
+  id        String   @id
+  tripId    String
+  name      String
+  category  String   @default("essentials")
+  packed    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId, category])
+}
+
+model TripTask {
+  id          String   @id
+  tripId      String
+  text        String
+  assignee    String   @default("")
+  done        Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  trip        Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId, createdAt])
+}
+
+model TripAnnouncement {
+  id        String   @id
+  tripId    String
+  text      String
+  author    String   @default("")
+  createdAt DateTime @default(now())
+  trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId, createdAt])
+}
+
+model TripChecklistItem {
+  id        String   @id
+  tripId    String
+  name      String
+  done      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId])
+}
+
+model TripTravelDetail {
+  id        String   @id
+  tripId    String
+  type      String
+  title     String
+  provider  String   @default("")
+  from      String   @default("")
+  to        String   @default("")
+  reference String   @default("")
+  startAt   DateTime?
+  endAt     DateTime?
+  amount    Decimal?
+  currency  String   @default("INR")
+  notes     String   @default("")
+  createdAt DateTime @default(now())
+  trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId, type, startAt])
+}
+
+model Destination {
+  id          String             @id
+  name        String
+  country     String             @default("")
+  region      String             @default("")
+  kind        String             @default("")
+  description String             @default("")
+  bestSeason  String             @default("")
+  costTier    String             @default("")
+  tags        Json             @default("[]")
+  latitude    Float?
+  longitude   Float?
+  imageUrl    String             @default("")
+  sourceUrl   String             @default("")
+  savedBy     SavedDestination[]
+}
+
+model SavedDestination {
+  userId        String
+  destinationId String
+  savedAt       DateTime @default(now())
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  destination   Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+
+  @@id([userId, destinationId])
+  @@index([savedAt])
+}
+
+model ChatConversation {
+  id        String      @id @default(uuid())
+  userId    String
+  tripId    String?
+  title     String      @default("Travel planning")
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trip      Trip?       @relation(fields: [tripId], references: [id], onDelete: SetNull)
+  messages  ChatMessage[]
+
+  @@index([userId, updatedAt])
+  @@index([tripId])
+}
+
+model ChatMessage {
+  id             String           @id @default(uuid())
+  conversationId String
+  role           String
+  content        String
+  createdAt      DateTime         @default(now())
+  conversation   ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+}
+
+model SavedStay {
+  id               String    @id @default(uuid())
+  tripId           String
+  userId           String
+  externalId       String
+  name             String
+  category         String    @default("3-Star Hotels")
+  destination      String    @default("")
+  address          String    @default("")
+  imageUrl         String    @default("")
+  pricePerNight    Decimal   @default(0)
+  nights           Int       @default(1)
+  adults           Int       @default(2)
+  rooms            Int       @default(1)
+  totalPrice       Decimal   @default(0)
+  currency         String    @default("INR")
+  rating           Float?
+  reviewCount      Int       @default(0)
+  facilities       Json      @default("[]")
+  nearbyAttraction String    @default("")
+  distanceKm       Float?
+  phone            String    @default("")
+  website          String    @default("")
+  bookingUrl       String    @default("")
+  checkIn          DateTime?
+  checkOut         DateTime?
+  sourceType       String    @default("estimated")
+  notes            String    @default("")
+  travelDetailId   String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  trip             Trip      @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([tripId, externalId])
+  @@index([tripId, createdAt])
+  @@index([userId])
+}
+
+model StayReview {
+  id          String   @id @default(uuid())
+  stayId      String
+  stayName    String   @default("")
+  destination String   @default("")
+  userId      String
+  authorName  String
+  rating      Int
+  comment     String   @default("")
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([stayId, createdAt])
+  @@index([userId])
+}
+
+model MemoryAlbum {
+  id          String         @id @default(uuid())
+  userId      String
+  tripId      String?
+  name        String
+  destination String         @default("")
+  description String         @default("")
+  travelDate  DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trip        Trip?          @relation(fields: [tripId], references: [id], onDelete: SetNull)
+  memories    TravelMemory[]
+
+  @@index([userId, createdAt])
+  @@index([tripId])
+}
+
+model TravelMemory {
+  id           String      @id @default(uuid())
+  userId       String
+  albumId      String
+  storagePath  String
+  mediaUrl     String      @default("")
+  originalName String      @default("")
+  mediaType    String
+  mimeType     String
+  fileSize     Int
+  caption      String      @default("")
+  description  String      @default("")
+  destination  String      @default("")
+  travelDate   DateTime?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  album        MemoryAlbum @relation(fields: [albumId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([albumId, createdAt])
+}
+
+model EcoActivity {
+  id               String    @id @default(uuid())
+  userId           String
+  tripId           String?
+  title            String
+  origin           String    @default("")
+  destination      String    @default("")
+  distanceKm       Float
+  transportMode    String
+  travellers       Int       @default(1)
+  roundTrip        Boolean   @default(true)
+  emissionsKg      Float
+  baselineFlightKg Float
+  savedKg          Float
+  ecoScore         Int       @default(0)
+  travelDate       DateTime?
+  createdAt        DateTime  @default(now())
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trip             Trip?     @relation(fields: [tripId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([tripId])
+}

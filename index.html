@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F7F5EF">
+  <meta name="description" content="Plan thoughtful trips together with a shared itinerary, budget, stays, and memories in Tripsyc.">
+  <title>Tripsyc — Plan meaningful trips together</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="interact.css">
+  <link rel="stylesheet" href="chatbot.css">
+  <link rel="stylesheet" href="premium.css">
+</head>
+<body class="home-page">
+
+  <header class="topbar">
+    <div class="wrap">
+      <a class="logo" href="index.html"><i></i>Tripsyc</a>
+      <nav class="nav">
+        <a href="#how">How it works</a>
+        <a href="explore.html">Explore</a><a href="eco.html">Eco &amp; Impact</a>
+        <a href="stays.html">Find Stays</a>
+        <a href="memories.html">Memories</a>
+        <a href="translator.html">Translator</a>
+        <a href="#inside">What's inside</a>
+        <a href="login.html">Log in</a>
+        <a class="btn small" href="/login.html#join">Sign up</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="stamp-round">Your trip<br>starts<br>here</div>
+    <div class="wrap">
+      <div>
+        <p class="hand">Travel with a lighter footprint</p>
+        <h1>Discover More.<br><em>Travel Better. Leave Less.</em></h1>
+        <p class="lead">
+          Explore remarkable places, plan meaningful days, and make sustainable travel choices that leave more for the places you visit.
+        </p>
+        <div class="cta">
+          <a class="btn" href="create-trip.html">Plan Your Trip</a>
+          <a class="btn alt" href="#how">Explore Tripsyc</a>
+        </div>
+      </div>
+
+      <!-- Fillable boarding pass: the user types their own trip -->
+      <form class="pass" action="create-trip.html" method="get" aria-label="Start your trip">
+        <div class="main">
+          <span class="label">Boarding pass · Your trip</span>
+          <div class="route">
+            <div><span class="label">From</span><input type="text" name="from" placeholder="City" maxlength="20" aria-label="From city"></div>
+            <i class="plane">✈</i>
+            <div><span class="label">To</span><input type="text" name="to" placeholder="City" maxlength="20" aria-label="To city" required></div>
+          </div>
+          <div class="meta">
+            <div><span class="label">Leaving</span><input type="date" name="start" aria-label="Leaving date"></div>
+            <div><span class="label">Crew</span><input type="number" name="size" min="1" max="30" placeholder="4" aria-label="Group size"></div>
+            <div><span class="label">Budget ₹</span><input type="number" name="budget" min="0" placeholder="15000" aria-label="Budget per person"></div>
+          </div>
+        </div>
+        <div class="stub">
+          <span class="label">Seat</span>
+          <b>?</b>
+          <button class="btn" type="submit">Plan it</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="block destination-showcase" aria-labelledby="destination-showcase-title">
+    <div class="wrap">
+      <div class="sec-head"><span class="no">A few ideas</span><h2 id="destination-showcase-title">Find a place that feels like you.</h2></div>
+      <div class="destination-grid">
+        <a class="destination-card destination-hills" href="explore.html#search/Munnar" aria-label="Explore Munnar, Kerala"><span class="destination-icon" aria-hidden="true">⌁</span><span class="destination-kicker">Green escapes</span><b>Munnar</b><small>Kerala, India · Tea gardens and misty trails</small><span class="destination-rating">Curated nature pick</span><span class="destination-link">Explore destination <span aria-hidden="true">↗</span></span></a>
+        <a class="destination-card destination-heritage" href="explore.html#search/Madurai" aria-label="Explore Madurai, Tamil Nadu"><span class="destination-icon" aria-hidden="true">◈</span><span class="destination-kicker">Culture &amp; history</span><b>Madurai</b><small>Tamil Nadu, India · Living heritage and local food</small><span class="destination-rating">Curated culture pick</span><span class="destination-link">Explore destination <span aria-hidden="true">↗</span></span></a>
+        <a class="destination-card destination-coast" href="explore.html#search/Goa" aria-label="Explore Goa, India"><span class="destination-icon" aria-hidden="true">≈</span><span class="destination-kicker">Coastal days</span><b>Goa</b><small>India · Beach walks and regional flavours</small><span class="destination-rating">Curated coast pick</span><span class="destination-link">Explore destination <span aria-hidden="true">↗</span></span></a>
+        <a class="destination-card destination-world" href="explore.html#search/Kyoto" aria-label="Explore Kyoto, Japan"><span class="destination-icon" aria-hidden="true">✿</span><span class="destination-kicker">A little farther</span><b>Kyoto</b><small>Japan · Temple paths and quiet gardens</small><span class="destination-rating">Curated city pick</span><span class="destination-link">Explore destination <span aria-hidden="true">↗</span></span></a>
+      </div>
+      <p class="muted destination-disclaimer">Ideas for inspiration. Check current local guidance and travel details before booking.</p>
+    </div>
+  </section>
+
+  <div class="band">
+    <div class="wrap"><span>Itinerary</span><span>◆</span><span>Budget</span><span>◆</span><span>Votes</span><span>◆</span><span>Split bills</span><span>◆</span><span>Checklists</span></div>
+  </div>
+
+  <section class="block" id="how">
+    <div class="wrap">
+      <div class="sec-head"><span class="no">№ 01</span><h2>Three steps to "we're going"</h2></div>
+      <div class="steps">
+        <div class="step"><span class="num">1</span><h3>Open a trip</h3><p>Name it, pick the dates and a rough budget. Takes about a minute — no spreadsheet needed.</p></div>
+        <div class="step"><span class="num">2</span><h3>Pull in the crew</h3><p>Invite friends by email. Everyone adds ideas, votes on places and drops their own preferences.</p></div>
+        <div class="step"><span class="num">3</span><h3>Lock the plan</h3><p>Turn the winning ideas into a day-by-day itinerary and track who paid for what as you go.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="inside" style="padding-top:40px">
+    <div class="wrap">
+      <div class="sec-head"><span class="no">№ 02</span><h2>What's inside the bag</h2></div>
+      <div class="passport">
+        <div>
+          <span class="label" style="color:var(--mustard)">For the planner</span>
+          <h3 style="margin-top:6px">Stop being the group's travel agent</h3>
+          <ul>
+            <li>Day-by-day itinerary everyone can see</li>
+            <li>Budget set once, tracked as you spend</li>
+            <li>One place for stays, tickets and notes</li>
+          </ul>
+        </div>
+        <div>
+          <span class="label">For everyone else</span>
+          <h3 style="margin-top:6px">Say your piece, quickly</h3>
+          <ul>
+            <li>Suggest ideas and vote on them</li>
+            <li>See exactly what you owe, and to whom</li>
+            <li>Tick off your own packing checklist</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="empty" style="background:var(--mustard)">
+        <span class="hand" style="color:var(--ink)">ready when you are</span>
+        <p class="big">Your first trip is one form away.</p>
+        <p style="margin:14px 0 20px">Create an account and fill in your first ticket.</p>
+        <a class="btn" href="login.html#join">Create account</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <div>
+        <a class="logo" href="index.html" style="color:var(--paper)"><i></i>Tripsyc</a>
+        <p style="color:var(--paper);opacity:.7;margin-top:10px;max-width:32ch">Group travel planning that doesn't live in your chat history.</p>
+      </div>
+      <div><span class="label" style="color:var(--mustard)">Pages</span>
+        <a href="login.html">Log in</a><a href="dashboard.html">Dashboard</a><a href="explore.html">Explore</a><a href="trip.html">Trip planner</a>
+      </div>
+      <p class="tiny">Tripsyc · Plan trips together, without the group-chat chaos.</p>
+    </div>
+  </footer>
+
+  <script src="api-config.js"></script>
+  <script src="chatbot.js"></script>
+  <script src="theme.js"></script>
+</body>
+</html>
+

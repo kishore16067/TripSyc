@@ -1,0 +1,9 @@
+backend/node_modules/
+backend/.env
+/.env
+backend/data/tripsync.json
+backend/data/*.json
+backend/data/*.tmp
+
+backend/database/*.db
+backend/database/*.db-journal

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Currency converter · Tripsyc</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="interact.css">
+  <link rel="stylesheet" href="chatbot.css">
+  <link rel="stylesheet" href="currency.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="wrap">
+      <a class="logo" href="index.html"><i></i>Tripsyc</a>
+      <nav class="nav">
+        <a href="dashboard.html">My Trips</a>
+        <a href="planner.html">Smart Planner</a><a href="explore.html">Explore</a>
+        <a href="eco.html">Eco &amp; Impact</a>
+        <a href="stays.html">Find Stays</a>
+        <a href="memories.html">Memories</a>
+        <a href="translator.html">Translator</a>
+        <a class="on" href="currency.html">Currency</a>
+        <a href="login.html">Logout</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="app">
+    <aside class="rail">
+      <span class="label">Travel desk</span>
+      <a href="dashboard.html">My Trips</a>
+      <a href="planner.html">Smart Planner</a><a href="explore.html">Explore</a>
+      <a href="eco.html">Eco &amp; Impact</a>
+      <a href="stays.html">Find Stays</a>
+      <a href="memories.html">Memories</a>
+      <a href="trip.html">Trip planner</a>
+      <a href="translator.html">Translator</a>
+      <a class="on" href="currency.html">Currency</a>
+      <span class="label">Account</span>
+      <a href="login.html">Logout</a>
+    </aside>
+
+    <main class="main">
+      <header>
+        <div>
+          <p class="hand">know what things really cost</p>
+          <h2>Currency converter</h2>
+        </div>
+      </header>
+      <div id="cv-root"></div>
+    </main>
+  </div>
+
+  <script>
+/* ==========================================================
+   Tripsyc currency converter
+   Live currency converter. Rates: open.er-api.com (no key),
+   fallback api.frankfurter.dev. Last good rates are cached in
+   localStorage so it still works offline.
+   Exposes window.TripSync.mountCurrency and convertCurrency.
+   ========================================================== */
+(function () {
+  'use strict';
+
+  if (!document.querySelector('link[href="currency.css"]')) {
+    var lk = document.createElement('link');
+    lk.rel = 'stylesheet';
+    lk.href = 'currency.css';
+    document.head.appendChild(lk);
+  }
+
+  /* code, name, symbol */
+  var CUR = [
+    ['INR', 'Indian Rupee', '₹'], ['USD', 'US Dollar', '$'], ['EUR', 'Euro', '€'], ['GBP', 'British Pound', '£'],
+    ['AED', 'UAE Dirham', 'د.إ'], ['SGD', 'Singapore Dollar', 'S$'], ['THB', 'Thai Baht', '฿'], ['MYR', 'Malaysian Ringgit', 'RM'],
+    ['IDR', 'Indonesian Rupiah', 'Rp'], ['VND', 'Vietnamese Dong', '₫'], ['JPY', 'Japanese Yen', '¥'], ['CNY', 'Chinese Yuan', '¥'],
+    ['KRW', 'South Korean Won', '₩'], ['HKD', 'Hong Kong Dollar', 'HK$'], ['AUD', 'Australian Dollar', 'A$'], ['NZD', 'New Zealand Dollar', 'NZ$'],
+    ['CAD', 'Canadian Dollar', 'C$'], ['CHF', 'Swiss Franc', 'CHF'], ['SEK', 'Swedish Krona', 'kr'], ['NOK', 'Norwegian Krone', 'kr'],
+    ['DKK', 'Danish Krone', 'kr'], ['TRY', 'Turkish Lira', '₺'], ['SAR', 'Saudi Riyal', '﷼'], ['QAR', 'Qatari Riyal', '﷼'],
+    ['OMR', 'Omani Rial', '﷼'], ['KWD', 'Kuwaiti Dinar', 'KD'], ['EGP', 'Egyptian Pound', 'E£'], ['ZAR', 'South African Rand', 'R'],
+    ['KES', 'Kenyan Shilling', 'KSh'], ['MXN', 'Mexican Peso', 'MX$'], ['BRL', 'Brazilian Real', 'R$'], ['ARS', 'Argentine Peso', '$'],
+    ['LKR', 'Sri Lankan Rupee', 'Rs'], ['NPR', 'Nepalese Rupee', 'Rs'], ['BDT', 'Bangladeshi Taka', '৳'], ['MVR', 'Maldivian Rufiyaa', 'Rf'],
+    ['PHP', 'Philippine Peso', '₱'], ['RUB', 'Russian Ruble', '₽'], ['PLN', 'Polish Zloty', 'zÅ‚'], ['CZK', 'Czech Koruna', 'KÄ']
+  ];
+  var QUICK = ['USD', 'EUR', 'GBP', 'AED', 'SGD', 'THB'];
+  var KEY = 'tripsync_currency_v1';
+  var CACHE_MS = 6 * 3600 * 1000;
+
+  function readStore() {
+    try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s === 'object') return s; } catch (e) {}
+    return {};
+  }
+  function writeStore(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+  function meta(code) {
+    for (var i = 0; i < CUR.length; i++) if (CUR[i][0] === code) return CUR[i];
+    return [code, code, ''];
+  }
+  function esc(s) {
+    var d = document.createElement('div');
+    d.textContent = s == null ? '' : String(s);
+    return d.innerHTML;
+  }
+
+  /* ---------- rates (all relative to USD) ---------- */
+  function fetchJSON(u, ms) {
+    return new Promise(function (resolve, reject) {
+      var ctl = window.AbortController ? new AbortController() : null;
+      var t = setTimeout(function () { if (ctl) ctl.abort(); reject(new Error('timeout')); }, ms || 10000);
+      fetch(u, ctl ? { signal: ctl.signal } : {}).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function (j) { clearTimeout(t); resolve(j); }, function (e) { clearTimeout(t); reject(e); });
+    });
+  }
+  function loadRates(force) {
+    var store = readStore();
+    if (!force && store.rates && store.at && Date.now() - store.at < CACHE_MS) {
+      return Promise.resolve({ rates: store.rates, at: store.at, cached: true });
+    }
+    return fetchJSON('https://open.er-api.com/v6/latest/USD').then(function (j) {
+      if (j.result !== 'success' || !j.rates) throw new Error('bad data');
+      return j.rates;
+    }).catch(function () {
+      return fetchJSON('https://api.frankfurter.dev/v1/latest?base=USD').then(function (j) {
+        var r = j.rates || {}; r.USD = 1;
+        if (!r.INR) throw new Error('bad data');
+        return r;
+      });
+    }).then(function (rates) {
+      var s = readStore(); s.rates = rates; s.at = Date.now(); writeStore(s);
+      return { rates: rates, at: s.at, cached: false };
+    }).catch(function (e) {
+      if (store.rates) return { rates: store.rates, at: store.at, cached: true, stale: true };
+      throw new Error('Could not load exchange rates. Check your internet connection.');
+    });
+  }
+  function convert(rates, amount, from, to) {
+    if (!rates[from] || !rates[to]) return null;
+    return amount / rates[from] * rates[to];
+  }
+  function fmt(n, code) {
+    var big = Math.abs(n) >= 100;
+    var digits = (code === 'JPY' || code === 'KRW' || code === 'VND' || code === 'IDR') ? 0 : (big ? 2 : 4);
+    return Number(n).toLocaleString(code === 'INR' ? 'en-IN' : 'en-US', { minimumFractionDigits: digits === 0 ? 0 : 2, maximumFractionDigits: digits });
+  }
+  function options(sel) {
+    return CUR.map(function (c) {
+      return '<option value="' + c[0] + '"' + (c[0] === sel ? ' selected' : '') + '>' + c[0] + ' · ' + esc(c[1]) + '</option>';
+    }).join('');
+  }
+
+  /* ---------- mount ---------- */
+  function mount(root, opts) {
+    opts = opts || {};
+    if (!root || root.getAttribute('data-cv-mounted')) return;
+    root.setAttribute('data-cv-mounted', '1');
+    var store = readStore();
+    var fromCode = store.from || 'INR';
+    var toCode = store.to || 'USD';
+    root.classList.add('cv');
+    if (opts.compact) root.classList.add('cv-compact');
+
+    root.innerHTML =
+      '<div class="cv-card">' +
+        '<label class="cv-amt"><span class="label">Amount</span>' +
+          '<input type="number" inputmode="decimal" min="0" step="any" value="' + esc(store.amount || 1000) + '" data-role="amount" aria-label="Amount to convert"></label>' +
+        '<div class="cv-langs">' +
+          '<label><span class="label">From</span><select data-role="from">' + options(fromCode) + '</select></label>' +
+          '<button type="button" class="cv-swap" data-role="swap" title="Swap currencies" aria-label="Swap currencies">⇄</button>' +
+          '<label><span class="label">To</span><select data-role="to">' + options(toCode) + '</select></label>' +
+        '</div>' +
+        '<div class="cv-out">' +
+          '<span class="label" data-role="line">—</span>' +
+          '<p class="cv-result" data-role="result">…</p>' +
+          '<p class="cv-rate" data-role="rate"></p>' +
+        '</div>' +
+        '<div class="cv-status" data-role="status" role="status" aria-live="polite"></div>' +
+        '<div class="cv-actions">' +
+          '<button type="button" class="cv-act" data-role="copy">⧉ Copy</button>' +
+          '<button type="button" class="cv-act" data-role="refresh">↻ Refresh rates</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="cv-card">' +
+        '<h3 class="cv-h">Quick view</h3>' +
+        '<p class="cv-note">Your amount in popular travel currencies.</p>' +
+        '<div class="cv-grid" data-role="grid"></div>' +
+      '</div>' +
+      '<div class="cv-card">' +
+        '<h3 class="cv-h">Trip budget helper</h3>' +
+        '<p class="cv-note">See what a daily spend looks like in the local currency.</p>' +
+        '<div class="cv-helper">' +
+          '<label><span class="label">Per day (' + '<span data-role="hc1"></span>)</span><input type="number" min="0" step="any" value="' + esc(store.perDay || 3000) + '" data-role="perday"></label>' +
+          '<label><span class="label">Days</span><input type="number" min="1" max="90" value="' + esc(store.days || 5) + '" data-role="days"></label>' +
+        '</div>' +
+        '<p class="cv-result cv-small" data-role="helper"></p>' +
+      '</div>' +
+      '<p class="cv-note cv-foot">Rates are mid-market and for guidance only. Banks, cards and money changers add fees and a margin, so real rates are usually 1–5% worse.</p>';
+
+    function $(r) { return root.querySelector('[data-role="' + r + '"]'); }
+    var amountEl = $('amount'), fromSel = $('from'), toSel = $('to'), resEl = $('result'), rateEl = $('rate'),
+      lineEl = $('line'), statusEl = $('status'), gridEl = $('grid'), perDay = $('perday'), daysEl = $('days'), helperEl = $('helper');
+    var state = { rates: null, at: 0 };
+    var lastText = '';
+
+    function say(m, bad) { statusEl.textContent = m || ''; statusEl.className = 'cv-status' + (bad ? ' bad' : ''); }
+    function save() {
+      var s = readStore();
+      s.from = fromSel.value; s.to = toSel.value; s.amount = amountEl.value; s.perDay = perDay.value; s.days = daysEl.value;
+      writeStore(s);
+    }
+    function ago(ts) {
+      var m = Math.round((Date.now() - ts) / 60000);
+      if (m < 1) return 'just now';
+      if (m < 60) return m + ' min ago';
+      var h = Math.round(m / 60);
+      return h < 24 ? h + ' h ago' : Math.round(h / 24) + ' d ago';
+    }
+
+    function update() {
+      if (!state.rates) return;
+      var f = fromSel.value, t = toSel.value, a = parseFloat(amountEl.value);
+      var fm = meta(f), tm = meta(t);
+      $('hc1').textContent = f;
+      if (!(a >= 0)) { resEl.textContent = '—'; lineEl.textContent = 'Enter an amount'; rateEl.textContent = ''; gridEl.innerHTML = ''; helperEl.textContent = ''; return; }
+      var out = convert(state.rates, a, f, t), one = convert(state.rates, 1, f, t), back = convert(state.rates, 1, t, f);
+      if (out == null) { say('No rate available for ' + (state.rates[f] ? t : f) + '.', true); return; }
+      lineEl.textContent = fmt(a, f) + ' ' + fm[1] + ' =';
+      resEl.textContent = tm[2] + ' ' + fmt(out, t) + ' ' + t;
+      lastText = fmt(a, f) + ' ' + f + ' = ' + fmt(out, t) + ' ' + t;
+      rateEl.textContent = '1 ' + f + ' = ' + fmt(one, t) + ' ' + t + '  ·  1 ' + t + ' = ' + fmt(back, f) + ' ' + f;
+
+      var codes = QUICK.filter(function (c) { return c !== f; }).slice(0, 6);
+      gridEl.innerHTML = codes.map(function (c) {
+        var v = convert(state.rates, a, f, c);
+        return v == null ? '' : '<button type="button" class="cv-chip" data-to="' + c + '"><small>' + c + '</small><b>' + esc(meta(c)[2]) + ' ' + fmt(v, c) + '</b></button>';
+      }).join('');
+
+      var pd = parseFloat(perDay.value), dn = parseInt(daysEl.value, 10);
+      if (pd >= 0 && dn >= 1) {
+        var daily = convert(state.rates, pd, f, t), total = daily * dn;
+        helperEl.innerHTML = fmt(pd, f) + ' ' + f + '/day ≈ <b>' + fmt(daily, t) + ' ' + t + '</b> per day<br>' +
+          dn + ' days ≈ <b>' + fmt(total, t) + ' ' + t + '</b> (' + fmt(pd * dn, f) + ' ' + f + ')';
+      } else helperEl.textContent = '';
+      save();
+    }
+
+    function load(force) {
+      say(force ? 'Refreshing rates…' : 'Loading live rates…');
+      loadRates(force).then(function (r) {
+        state = r;
+        say(r.stale ? 'Offline: showing rates saved ' + ago(r.at) + '.' : 'Rates updated ' + ago(r.at) + (r.cached ? ' (saved copy)' : '') + '.', !!r.stale);
+        update();
+      }, function (e) { say(e.message, true); resEl.textContent = '—'; });
+    }
+
+    ['input', 'change'].forEach(function (ev) {
+      [amountEl, perDay, daysEl].forEach(function (el) { el.addEventListener(ev, update); });
+    });
+    fromSel.addEventListener('change', update);
+    toSel.addEventListener('change', update);
+    amountEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') update(); });
+
+    root.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b || !root.contains(b)) return;
+      var role = b.getAttribute('data-role');
+      if (role === 'swap') {
+        var f = fromSel.value; fromSel.value = toSel.value; toSel.value = f; update();
+      } else if (role === 'refresh') load(true);
+      else if (role === 'copy') {
+        if (!lastText) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(lastText).then(function () { say('Copied: ' + lastText); }, function () { say('Could not copy.', true); });
+        else say('Could not copy.', true);
+      } else if (b.hasAttribute('data-to')) {
+        toSel.value = b.getAttribute('data-to'); update();
+      }
+    });
+
+    load(false);
+  }
+
+  window.TripSync = window.TripSync || {};
+  window.TripSync.mountCurrency = mount;
+  window.TripSync.convertCurrency = function (amount, from, to) {
+    return loadRates(false).then(function (r) { return convert(r.rates, amount, from, to); });
+  };
+
+  function auto() {
+    var el = document.getElementById('cv-root');
+    if (el) mount(el, {});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', auto);
+  else auto();
+})();
+
+</script>
+  <script src="api-config.js"></script>
+  <script src="app.js"></script>
+  <script src="chatbot.js"></script>
+  <script src="theme.js"></script>
+</body>
+</html>
+

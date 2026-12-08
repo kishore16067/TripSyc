@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f6e0b5"/>
+      <stop offset="100%" stop-color="#e8dcc0"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <circle cx="110" cy="82" r="34" fill="#e9b43a" stroke="#1c2a39" stroke-width="5"/>
+  <rect x="135" y="92" width="370" height="202" rx="10" fill="#fffaf0" stroke="#1c2a39" stroke-width="6"/>
+  <rect x="120" y="74" width="400" height="26" rx="5" fill="#1c2a39"/>
+  <rect x="165" y="120" width="52" height="40" fill="#9cc7d6" stroke="#1c2a39" stroke-width="4"/>
+  <rect x="237" y="120" width="52" height="40" fill="#9cc7d6" stroke="#1c2a39" stroke-width="4"/>
+  <rect x="351" y="120" width="52" height="40" fill="#9cc7d6" stroke="#1c2a39" stroke-width="4"/>
+  <rect x="423" y="120" width="52" height="40" fill="#9cc7d6" stroke="#1c2a39" stroke-width="4"/>
+  <rect x="165" y="178" width="52" height="40" fill="#9cc7d6" stroke="#1c2a39" stroke-width="4"/>
+  <rect x="237" y="178" width="52" height="40" fill="#9cc7d6" stroke="#1c2a39" stroke-width="4"/>
+  <rect x="351" y="178" width="52" height="40" fill="#9cc7d6" stroke="#1c2a39" stroke-width="4"/>
+  <rect x="423" y="178" width="52" height="40" fill="#9cc7d6" stroke="#1c2a39" stroke-width="4"/>
+  <rect x="288" y="216" width="64" height="78" fill="#d8432a" stroke="#1c2a39" stroke-width="5"/>
+  <path d="M0 294 L640 294 L640 360 L0 360 Z" fill="#2e6b5e" stroke="#1c2a39" stroke-width="5"/>
+  <text x="320" y="335" text-anchor="middle" font-family="monospace" font-size="18" font-weight="700" fill="#fffaf0">3-STAR HOTEL · ILLUSTRATION</text>
+</svg>

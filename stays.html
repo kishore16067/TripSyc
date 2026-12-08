@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Find Stays · Tripsyc</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="interact.css">
+  <link rel="stylesheet" href="chatbot.css">
+  <link rel="stylesheet" href="stays.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="wrap">
+      <a class="logo" href="index.html"><i></i>Tripsyc</a>
+      <nav class="nav">
+        <a href="dashboard.html">My Trips</a>
+        <a href="planner.html">Smart Planner</a><a href="explore.html">Explore</a>
+        <a href="eco.html">Eco &amp; Impact</a>
+        <a class="on" href="stays.html">Find Stays</a>
+        <a href="memories.html">Memories</a>
+        <a href="login.html">Logout</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="app">
+    <aside class="rail">
+      <span class="label">Travel desk</span>
+      <a href="dashboard.html">My Trips</a>
+      <a href="planner.html">Smart Planner</a><a href="explore.html">Explore</a>
+      <a href="eco.html">Eco &amp; Impact</a>
+      <a class="on" href="stays.html">Find Stays</a>
+      <a href="memories.html">Memories</a>
+      <a href="trip.html">Trip planner</a>
+      <a href="translator.html">Translator</a>
+      <a href="currency.html">Currency</a>
+      <span class="label">Account</span>
+      <a href="login.html">Logout</a>
+    </aside>
+
+    <main class="main st-main">
+      <header>
+        <div>
+          <p class="hand">sleep well anywhere in India</p>
+          <h2>Find Stays</h2>
+          <p class="muted" style="margin-top:6px;max-width:62ch">
+            Search hotels, resorts, homestays and guest houses by destination, dates and nightly budget.
+            Prices and sample listings are clearly marked estimates — confirm live availability on external booking links.
+          </p>
+        </div>
+        <div class="st-trip-link-wrap" id="st-trip-pill" hidden>
+          <span class="label">Active trip</span>
+          <select id="st-active-trip" aria-label="Select trip to plan stays for"></select>
+        </div>
+      </header>
+
+      <!-- Step 1: Search Form -->
+      <section class="form-card st-search-card" aria-label="Search accommodations">
+        <form id="stay-search-form" novalidate>
+          <div class="st-form-grid">
+            <div class="field st-span2">
+              <label class="label" for="st-dest">1. Destination</label>
+              <div class="in">
+                <input type="text" id="st-dest" name="destination" list="stay-destinations" placeholder="e.g. Kodaikanal, Goa, Manali, Jaipur, Munnar…" required autocomplete="off">
+                <span class="ok">✓</span>
+              </div>
+              <datalist id="stay-destinations"></datalist>
+              <span class="hint">Any city, hill station, beach or region across India (or worldwide).</span>
+            </div>
+
+            <div class="field">
+              <label class="label" for="st-checkin">2. Check-in date</label>
+              <div class="in"><input type="date" id="st-checkin" name="checkIn" required></div>
+            </div>
+
+            <div class="field">
+              <label class="label" for="st-checkout">3. Check-out date</label>
+              <div class="in"><input type="date" id="st-checkout" name="checkOut" required></div>
+            </div>
+
+            <div class="field">
+              <label class="label" for="st-adults">4. Adults</label>
+              <div class="in"><input type="number" id="st-adults" name="adults" min="1" max="30" value="2" required></div>
+            </div>
+
+            <div class="field">
+              <label class="label" for="st-rooms">5. Rooms</label>
+              <div class="in"><input type="number" id="st-rooms" name="rooms" min="1" max="20" value="1" required></div>
+            </div>
+
+            <div class="field">
+              <label class="label" for="st-budget">6. Budget per night (₹)</label>
+              <div class="in"><input type="number" id="st-budget" name="budget" min="0" step="100" value="4000" placeholder="e.g. 3500"></div>
+              <span class="hint">Optional nightly target per room.</span>
+            </div>
+
+            <div class="st-nights-box" aria-live="polite">
+              <label class="label" for="st-nights">7. Number of nights</label>
+              <div class="st-nights-control"><input type="number" id="st-nights" min="1" max="365" step="1" value="2" required><b id="st-nights-display">2 nights</b></div>
+              <small class="muted" id="st-dates-summary">Select dates</small>
+            </div>
+          </div>
+
+          <div class="st-search-actions">
+            <button class="btn" type="submit" id="st-search-btn">Find Stays</button>
+            <div class="st-quick-dests" aria-label="Popular destinations">
+              <span class="label">Try:</span>
+              <button type="button" class="st-mini-chip" data-quick-dest="Kodaikanal">Kodaikanal</button>
+              <button type="button" class="st-mini-chip" data-quick-dest="Goa">Goa</button>
+              <button type="button" class="st-mini-chip" data-quick-dest="Manali">Manali</button>
+              <button type="button" class="st-mini-chip" data-quick-dest="Jaipur">Jaipur</button>
+              <button type="button" class="st-mini-chip" data-quick-dest="Munnar">Munnar</button>
+              <button type="button" class="st-mini-chip" data-quick-dest="Rishikesh">Rishikesh</button>
+            </div>
+          </div>
+          <p class="st-form-error" id="st-form-error" role="alert" hidden></p>
+          <p class="st-form-message" id="st-feedback" role="status" aria-live="polite" hidden></p>
+        </form>
+      </section>
+
+      <!-- Saved Accommodations for User's Trips -->
+      <section class="side-card st-saved-section" id="st-saved-section">
+        <div class="st-section-head">
+          <div>
+            <span class="label">Saved to your trips</span>
+            <h3 style="margin:4px 0 0">Shortlisted accommodations</h3>
+          </div>
+          <a class="btn small alt" id="st-open-trip-link" href="trip.html" hidden>Open trip planner</a>
+        </div>
+        <p class="muted" id="st-saved-empty" style="margin-top:10px">No stays saved to a trip yet. Search below and click "Save to My Trip".</p>
+        <div class="st-saved-grid" id="st-saved-list"></div>
+      </section>
+
+      <!-- Categories & Filters -->
+      <section id="st-controls" hidden>
+        <div class="st-banner" id="st-result-banner"></div>
+
+        <div class="st-cat-bar" role="group" aria-label="Accommodation categories">
+          <button type="button" class="st-cat-pill on" data-cat="All">All stays</button>
+          <button type="button" class="st-cat-pill" data-cat="Budget Hotels">Budget Hotels</button>
+          <button type="button" class="st-cat-pill" data-cat="3-Star Hotels">3-Star Hotels</button>
+          <button type="button" class="st-cat-pill" data-cat="Luxury Hotels">Luxury Hotels</button>
+          <button type="button" class="st-cat-pill" data-cat="Homestays">Homestays</button>
+          <button type="button" class="st-cat-pill" data-cat="Resorts">Resorts</button>
+          <button type="button" class="st-cat-pill" data-cat="Guest Houses">Guest Houses</button>
+        </div>
+
+        <div class="side-card st-filters-card">
+          <div class="st-filter-row">
+            <label>
+              <span class="label">Min price / night (₹)</span>
+              <input type="number" id="flt-min-price" min="0" step="100" placeholder="0">
+            </label>
+            <label>
+              <span class="label">Max price / night (₹)</span>
+              <input type="number" id="flt-max-price" min="0" step="100" placeholder="Any">
+            </label>
+            <label>
+              <span class="label">Minimum rating</span>
+              <select id="flt-rating">
+                <option value="0">Any rating</option>
+                <option value="3.5">3.5★ &amp; up</option>
+                <option value="4">4.0★ &amp; up</option>
+                <option value="4.5">4.5★ &amp; up</option>
+              </select>
+            </label>
+            <label>
+              <span class="label">Accommodation type</span>
+              <select id="flt-type">
+                <option value="All">All types</option>
+                <option value="Budget Hotels">Budget Hotels</option>
+                <option value="3-Star Hotels">3-Star Hotels</option>
+                <option value="Luxury Hotels">Luxury Hotels</option>
+                <option value="Homestays">Homestays</option>
+                <option value="Resorts">Resorts</option>
+                <option value="Guest Houses">Guest Houses</option>
+              </select>
+            </label>
+            <label>
+              <span class="label">Sort by</span>
+              <select id="flt-sort">
+                <option value="recommended">Budget match</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="rating-desc">Rating: High to Low</option>
+                <option value="distance-asc">Nearest to attractions</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="st-facility-filters">
+            <span class="label">Facilities:</span>
+            <label class="st-fac-check"><input type="checkbox" name="fac" value="Wi-Fi"><span>Wi-Fi</span></label>
+            <label class="st-fac-check"><input type="checkbox" name="fac" value="Parking"><span>Parking</span></label>
+            <label class="st-fac-check"><input type="checkbox" name="fac" value="Breakfast"><span>Breakfast</span></label>
+            <label class="st-fac-check"><input type="checkbox" name="fac" value="AC"><span>AC</span></label>
+            <label class="st-fac-check"><input type="checkbox" name="fac" value="Pool"><span>Pool</span></label>
+            <label class="st-fac-check"><input type="checkbox" name="fac" value="Restaurant"><span>Restaurant</span></label>
+            <label class="st-fac-check"><input type="checkbox" name="fac" value="Pet Friendly"><span>Pet Friendly</span></label>
+            <button type="button" class="btn small alt" id="st-reset-filters" style="margin-left:auto">Reset filters</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Results Grid -->
+      <section id="st-results-wrap" aria-live="polite">
+        <div class="empty" id="st-initial-empty">
+          <div class="luggage"></div>
+          <span class="hand">where are we checking in?</span>
+          <p class="big">Enter a destination and dates above.</p>
+          <p class="muted" style="margin-top:8px">We calculate nights automatically, estimate stay totals (`price × nights`), and let you compare and save stays directly to your trip.</p>
+        </div>
+        <div class="st-grid" id="st-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Sticky Compare Tray -->
+  <div class="st-compare-tray" id="st-compare-tray" hidden>
+    <div class="st-compare-tray-inner">
+      <div>
+        <strong id="st-compare-count">0 stays selected</strong>
+        <span class="muted" id="st-compare-names"></span>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button type="button" class="btn small alt" id="st-compare-clear">Clear</button>
+        <button type="button" class="btn small pine" id="st-compare-open">Compare side-by-side</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Backdrop -->
+  <div class="st-modal-backdrop" id="st-modal-backdrop" hidden>
+    <div class="st-modal" role="dialog" aria-modal="true" aria-labelledby="st-modal-title">
+      <div class="st-modal-head">
+        <h3 id="st-modal-title">Stay details</h3>
+        <button type="button" class="btn small alt" id="st-modal-close" aria-label="Close modal">✕</button>
+      </div>
+      <div class="st-modal-body" id="st-modal-body"></div>
+    </div>
+  </div>
+
+  <script src="api-config.js"></script>
+  <script src="data/india.js"></script>
+  <script src="data/world.js"></script>
+  <script src="app.js"></script>
+  <script src="chatbot.js"></script>
+  <script src="stays.js"></script>
+  <script src="theme.js"></script>
+</body>
+</html>
+

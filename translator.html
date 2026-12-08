@@ -1,0 +1,62 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Translator · Tripsyc</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="interact.css">
+  <link rel="stylesheet" href="chatbot.css">
+  <link rel="stylesheet" href="translator.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="wrap">
+      <a class="logo" href="index.html"><i></i>Tripsyc</a>
+      <nav class="nav">
+        <a href="dashboard.html">My Trips</a>
+        <a href="explore.html">Explore</a>
+        <a href="eco.html">Eco &amp; Impact</a>
+        <a href="stays.html">Find Stays</a>
+        <a href="memories.html">Memories</a>
+        <a href="profile.html">Profile</a>
+        <a class="on" href="translator.html">Translator</a>
+        <a href="login.html">Logout</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="app">
+    <aside class="rail">
+      <span class="label">Travel desk</span>
+      <a href="dashboard.html">My Trips</a>
+      <a href="explore.html">Explore</a>
+      <a href="eco.html">Eco &amp; Impact</a>
+      <a href="stays.html">Find Stays</a>
+      <a href="memories.html">Memories</a>
+      <a href="trip.html">Trip planner</a>
+      <a href="profile.html">Profile</a>
+      <a class="on" href="translator.html">Translator</a>
+      <span class="label">Account</span>
+      <a href="login.html">Logout</a>
+    </aside>
+
+    <main class="main">
+      <header>
+        <div>
+          <p class="hand">talk to anyone, anywhere</p>
+          <h2>Travel translator</h2>
+        </div>
+      </header>
+      <div id="tr-root"></div>
+    </main>
+  </div>
+
+  <script src="api-config.js"></script>
+  <script src="app.js"></script>
+  <script src="translator.js"></script>
+  <script src="chatbot.js"></script>
+</body>
+</html>
+

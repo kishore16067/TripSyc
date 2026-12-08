@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Memories · Tripsyc</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="interact.css">
+  <link rel="stylesheet" href="chatbot.css">
+  <link rel="stylesheet" href="memories.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="wrap">
+      <a class="logo" href="index.html"><i></i>Tripsyc</a>
+      <nav class="nav">
+        <a href="dashboard.html">My Trips</a>
+        <a href="planner.html">Smart Planner</a><a href="explore.html">Explore</a>
+        <a href="eco.html">Eco &amp; Impact</a>
+        <a href="stays.html">Find Stays</a>
+        <a class="on" href="memories.html">Memories</a>
+        <a href="login.html">Logout</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="app">
+    <aside class="rail">
+      <span class="label">Travel desk</span>
+      <a href="dashboard.html">My Trips</a>
+      <a href="planner.html">Smart Planner</a><a href="explore.html">Explore</a>
+      <a href="eco.html">Eco &amp; Impact</a>
+      <a href="stays.html">Find Stays</a>
+      <a class="on" href="memories.html">Memories</a>
+      <a href="trip.html">Trip planner</a>
+      <a href="translator.html">Translator</a>
+      <a href="currency.html">Currency</a>
+      <span class="label">Account</span>
+      <a href="login.html">Logout</a>
+    </aside>
+
+    <main class="main mem-main" id="mem-root">
+      <header class="mem-header">
+        <div>
+          <p class="hand">moments worth keeping forever</p>
+          <h2>My Memories</h2>
+          <p class="muted" style="margin-top:6px;max-width:60ch">
+            Organise trip photos and travel videos into private albums. Everything stays securely stored with your account across sessions.
+          </p>
+          <p id="mem-trip-context" class="tag idea" style="margin-top:12px" hidden></p>
+        </div>
+        <div class="mem-header-actions">
+          <button type="button" class="btn alt" id="mem-album-btn">+ Create Album</button>
+          <button type="button" class="btn" id="mem-upload-btn">+ Upload Memories</button>
+        </div>
+      </header>
+      <p id="mem-status" class="mem-status" role="status" aria-live="polite" hidden></p>
+
+      <!-- Albums Section -->
+      <section class="mem-albums-sec" aria-label="Travel albums">
+        <div class="mem-sec-top">
+          <div>
+            <span class="label">Trip collections</span>
+            <h3 style="margin-top:4px">Albums</h3>
+          </div>
+          <span class="muted" id="mem-summary-stats"></span>
+        </div>
+        <div class="mem-albums-grid" id="mem-albums-grid"></div>
+      </section>
+
+      <!-- Gallery Filter Bar -->
+      <section class="mem-toolbar" aria-label="Gallery filters">
+        <div class="mem-filter-pills" role="group" aria-label="Media type">
+          <button type="button" class="mem-pill on" data-media-filter="all">All</button>
+          <button type="button" class="mem-pill" data-media-filter="photo">Photos</button>
+          <button type="button" class="mem-pill" data-media-filter="video">Videos</button>
+        </div>
+        <div class="mem-search-wrap">
+          <input type="search" id="mem-search" placeholder="Search captions, descriptions, destinations…" aria-label="Search memories">
+        </div>
+      </section>
+
+      <!-- Gallery Grid -->
+      <section aria-live="polite">
+        <div class="empty" id="mem-empty" hidden>
+          <div class="luggage"></div>
+          <span class="hand">your film roll is empty</span>
+          <p class="big" id="mem-empty-title">No memories in this view yet.</p>
+          <p class="muted" style="margin:10px 0 18px">Create an album like <b>Madurai Trip 2026</b> and upload photos or travel videos to start your gallery.</p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+            <button type="button" class="btn alt" id="mem-empty-album">+ Create Album</button>
+            <button type="button" class="btn" id="mem-empty-upload">+ Upload Memories</button>
+          </div>
+        </div>
+        <div class="mem-grid" id="mem-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- General Modal (Create/Edit Album, Upload Memories, Edit Memory) -->
+  <div class="mem-modal-backdrop" id="mem-modal-backdrop" hidden>
+    <div class="mem-modal" role="dialog" aria-modal="true" aria-labelledby="mem-modal-title">
+      <div class="mem-modal-head">
+        <h3 id="mem-modal-title">Modal</h3>
+        <button type="button" class="btn small alt" id="mem-modal-close" aria-label="Close modal">✕</button>
+      </div>
+      <div class="mem-modal-body" id="mem-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Lightbox (Photos & Video Player) -->
+  <div class="mem-lightbox" id="mem-lightbox" hidden role="dialog" aria-modal="true" aria-label="Memory viewer">
+    <div class="mem-lightbox-top">
+      <div class="mem-lightbox-title">
+        <strong id="lb-caption"></strong>
+        <small id="lb-meta"></small>
+      </div>
+      <div class="mem-lightbox-actions">
+        <button type="button" class="btn small alt" id="lb-fullscreen" title="Toggle full-screen">⛶ Fullscreen</button>
+        <button type="button" class="btn small alt" id="lb-edit">Edit</button>
+        <button type="button" class="btn small" id="lb-close" aria-label="Close viewer">✕ Close</button>
+      </div>
+    </div>
+    <div class="mem-lightbox-stage" id="lb-stage">
+      <button type="button" class="mem-lb-nav prev" id="lb-prev" aria-label="Previous memory">‹</button>
+      <div class="mem-lb-media" id="lb-media"></div>
+      <button type="button" class="mem-lb-nav next" id="lb-next" aria-label="Next memory">›</button>
+    </div>
+    <div class="mem-lightbox-desc" id="lb-desc"></div>
+  </div>
+
+  <datalist id="mem-destinations"></datalist>
+
+  <script src="api-config.js"></script>
+  <script src="data/india.js"></script>
+  <script src="data/world.js"></script>
+  <script src="app.js"></script>
+  <script src="chatbot.js"></script>
+  <script src="memories.js"></script>
+  <script src="theme.js"></script>
+</body>
+</html>
+

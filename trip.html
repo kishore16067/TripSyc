@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trip planner · Tripsyc</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="interact.css">
+  <link rel="stylesheet" href="planner.css">
+  <link rel="stylesheet" href="chatbot.css">
+  <link rel="stylesheet" href="currency.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="wrap">
+      <a class="logo" href="index.html"><i></i>Tripsyc</a>
+      <nav class="nav">
+        <a href="dashboard.html">My Trips</a>
+        <a href="planner.html">Smart Planner</a><a href="explore.html">Explore</a>
+        <a href="eco.html">Eco &amp; Impact</a>
+        <a href="stays.html">Find Stays</a>
+        <a href="memories.html">Memories</a>
+        <a href="login.html">Logout</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="app">
+    <aside class="rail">
+      <span class="label">Travel desk</span>
+      <a href="dashboard.html">My Trips</a>
+      <a href="planner.html">Smart Planner</a><a href="explore.html">Explore</a>
+      <a href="eco.html">Eco &amp; Impact</a>
+      <a href="stays.html">Find Stays</a>
+      <a href="memories.html">Memories</a>
+      <a class="on" href="trip.html">Trip planner</a>
+      <a href="translator.html">Translator</a>
+      <span class="label">Account</span>
+      <a href="login.html">Logout</a>
+    </aside>
+
+    <main class="main">
+
+      <div class="empty" id="no-trip" style="display:none">
+        <span class="hand">nothing here yet</span>
+        <p class="big">No trip selected.</p>
+        <p style="margin:12px 0 20px">Pick a destination in Explore first, then come back to plan it.</p>
+        <a class="btn" href="explore.html">Explore</a>
+      </div>
+
+      <section class="trip-hero" id="trip-hero">
+        <div class="stamp-round">Your<br>trip<br>board</div>
+        <span class="label">Dates · crew · budget</span>
+        <h1 id="t-name" style="font-size:clamp(2.4rem,6vw,4.2rem);margin:8px 0 12px">Your trip</h1>
+        <p id="t-info" style="max-width:56ch">This is where your plan comes together. Add stops, ideas, expenses and packing items using the tabs below.</p>
+        <div class="trip-hero-actions">
+          <a class="btn small" id="trip-memories-link" href="memories.html">Open trip memories</a>
+          <a class="btn small alt" id="trip-create-album-link" href="memories.html">Create memory album</a>
+        </div>
+      </section>
+
+      <section class="side-card saved-smart-plan" id="saved-smart-plan" hidden aria-labelledby="saved-smart-plan-title">
+        <div class="saved-plan-heading"><div><span class="eyebrow">Your saved plan</span><h2 id="saved-smart-plan-title">Smart itinerary</h2></div><button class="btn small alt" type="button" id="trip-export-pdf">Print / save as PDF</button></div>
+        <div id="saved-plan-content"></div>
+      </section>
+
+      <div class="tabset">
+        <input type="radio" name="tab" id="tb1" checked>
+        <input type="radio" name="tab" id="tb2">
+        <input type="radio" name="tab" id="tb3">
+        <input type="radio" name="tab" id="tb4">
+        <input type="radio" name="tab" id="tb5">
+
+        <div class="tabbar">
+          <label for="tb1">Itinerary</label>
+          <label for="tb2">Ideas &amp; votes</label>
+          <label for="tb3">Money</label>
+          <label for="tb4">Packing</label>
+          <label for="tb5">Group</label>
+        </div>
+
+        <div class="panes">
+
+          <!-- ITINERARY -->
+          <section class="pane" id="pn1">
+            <form class="addbox" id="stop-form" action="trip.html" method="get">
+              <h3>Add a stop</h3>
+              <div class="row4">
+                <div class="field"><label class="label" for="it-day">Day</label><div class="in"><input type="number" id="it-day" name="day" min="1" placeholder="1" required></div></div>
+                <div class="field"><label class="label" for="it-time">Time</label><div class="in"><input type="time" id="it-time" name="time"></div></div>
+                <div class="field" style="grid-column:span 2"><label class="label" for="it-what">What's happening?</label><div class="in"><input type="text" id="it-what" name="what" placeholder="Flight, check-in, beach, dinner…" required><span class="ok">✓</span></div></div>
+              </div>
+              <div class="field"><label class="label" for="it-notes">Notes <span class="muted">(optional)</span></label><div class="in"><input type="text" id="it-notes" name="notes" placeholder="Booking ref, address, reminder"></div></div>
+              <button class="btn small" type="submit">Add to itinerary</button>
+            </form>
+
+            <div class="days" id="stop-list" style="display:none"></div>
+
+            <div class="empty" id="stop-empty">
+              <span class="hand">a blank page, for now</span>
+              <p class="big">Nothing planned yet.</p>
+              <p class="muted" style="margin-top:8px">Stops you add will appear here, grouped by day.</p>
+            </div>
+
+            <form class="addbox" id="travel-form" action="trip.html" method="get">
+              <h3>Add transport or accommodation</h3>
+              <div class="row2">
+                <div class="field">
+                  <label class="label" for="travel-type">Type</label>
+                  <select id="travel-type" name="type">
+                    <option value="transport">Transportation</option>
+                    <option value="accommodation">Accommodation</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="label" for="travel-title">Name or booking</label>
+                  <div class="in"><input id="travel-title" name="title" type="text" maxlength="200" placeholder="Train, hotel, flight…" required></div>
+                </div>
+              </div>
+              <div class="row2">
+                <div class="field"><label class="label" for="travel-provider">Provider <span class="muted">(optional)</span></label><div class="in"><input id="travel-provider" name="provider" type="text" maxlength="200" placeholder="Airline, hotel or operator"></div></div>
+                <div class="field"><label class="label" for="travel-reference">Booking reference <span class="muted">(optional)</span></label><div class="in"><input id="travel-reference" name="reference" type="text" maxlength="200" placeholder="Confirmation number"></div></div>
+              </div>
+              <div class="row2">
+                <div class="field"><label class="label" for="travel-from">From <span class="muted">(optional)</span></label><div class="in"><input id="travel-from" name="from" type="text" maxlength="200"></div></div>
+                <div class="field"><label class="label" for="travel-to">To <span class="muted">(optional)</span></label><div class="in"><input id="travel-to" name="to" type="text" maxlength="200"></div></div>
+              </div>
+              <div class="row2">
+                <div class="field"><label class="label" for="travel-start">Start <span class="muted">(optional)</span></label><div class="in"><input id="travel-start" name="startAt" type="datetime-local"></div></div>
+                <div class="field"><label class="label" for="travel-end">End <span class="muted">(optional)</span></label><div class="in"><input id="travel-end" name="endAt" type="datetime-local"></div></div>
+              </div>
+              <div class="field"><label class="label" for="travel-amount">Cost in INR <span class="muted">(optional)</span></label><div class="in"><input id="travel-amount" name="amount" type="number" min="0" step="0.01" placeholder="0.00"></div></div>
+              <div class="field"><label class="label" for="travel-notes">Notes <span class="muted">(optional)</span></label><div class="in"><input id="travel-notes" name="notes" type="text" maxlength="2000" placeholder="Address, check-in details, reminders"></div></div>
+              <button class="btn small" type="submit">Save travel detail</button>
+            </form>
+            <div class="side-card starter" id="travel-list" style="display:none"></div>
+            <div class="side-card" id="trip-saved-stays-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+                <h3 style="margin:0">Shortlisted stays</h3>
+                <a class="btn small pine" id="trip-find-stays-link" href="stays.html">Find Stays →</a>
+              </div>
+              <div id="trip-saved-stays"></div>
+            </div>
+          </section>
+
+          <!-- IDEAS & VOTES — Phase 5 group polls -->
+          <section class="pane" id="pn2">
+            <form class="addbox" id="idea-form" action="trip.html" method="get">
+              <h3>Suggest an idea</h3>
+              <div class="field"><label class="label" for="id-title">Idea</label><div class="in"><input type="text" id="id-title" name="idea" placeholder="Something the crew should vote on" required><span class="ok">✓</span></div></div>
+              <div class="field">
+                <span class="label">Type</span>
+                <div class="chips" style="margin-top:8px">
+                  <input type="radio" id="ty1" name="type" value="place" checked><label for="ty1">Place</label>
+                  <input type="radio" id="ty2" name="type" value="activity"><label for="ty2">Activity</label>
+                  <input type="radio" id="ty3" name="type" value="food"><label for="ty3">Food</label>
+                  <input type="radio" id="ty4" name="type" value="stay"><label for="ty4">Stay</label>
+                </div>
+              </div>
+              <button class="btn small" type="submit">Post idea</button>
+            </form>
+
+            <form class="addbox" id="poll-form" action="trip.html" method="get">
+              <h3>Start a group poll</h3>
+              <div class="field"><label class="label" for="po-q">Question</label><div class="in"><input type="text" id="po-q" name="question" placeholder="What should the crew decide?" required><span class="ok">✓</span></div></div>
+              <div class="field">
+                <span class="label">Poll about</span>
+                <div class="chips" style="margin-top:8px">
+                  <input type="radio" id="pc1" name="poll_cat" value="activity" checked><label for="pc1">Activity</label>
+                  <input type="radio" id="pc2" name="poll_cat" value="destination"><label for="pc2">Destination</label>
+                  <input type="radio" id="pc3" name="poll_cat" value="food"><label for="pc3">Food</label>
+                  <input type="radio" id="pc4" name="poll_cat" value="general"><label for="pc4">General</label>
+                </div>
+              </div>
+              <div class="row3">
+                <div class="field"><label class="label" for="po-1">Option 1</label><div class="in"><input type="text" id="po-1" name="o1" required></div></div>
+                <div class="field"><label class="label" for="po-2">Option 2</label><div class="in"><input type="text" id="po-2" name="o2" required></div></div>
+                <div class="field"><label class="label" for="po-3">Option 3 <span class="muted">(optional)</span></label><div class="in"><input type="text" id="po-3" name="o3"></div></div>
+              </div>
+              <button class="btn small pine" type="submit">Open poll</button>
+            </form>
+
+            <div id="idea-list"></div>
+            <div id="poll-list"></div>
+
+            <div class="empty" id="idea-empty">
+              <span class="hand">quiet in here</span>
+              <p class="big">No ideas or polls yet.</p>
+              <p class="muted" style="margin-top:8px">Be the first to suggest something.</p>
+            </div>
+          </section>
+
+          <!-- MONEY — Phase 4: Smart Budget & Expense Assistant -->
+          <section class="pane" id="pn3">
+            <!-- Budget overview -->
+            <div class="fin-overview" id="fin-overview">
+              <div class="fin-stat">
+                <span class="label">Trip budget</span>
+                <p class="big" id="m-budget">—</p>
+                <p class="muted" id="m-budget-note">Set when creating the trip</p>
+              </div>
+              <div class="fin-stat">
+                <span class="label">Spent so far</span>
+                <p class="big" id="m-total">₹0</p>
+                <p class="muted" id="m-total-note">Across all expenses</p>
+              </div>
+              <div class="fin-stat">
+                <span class="label">Remaining</span>
+                <p class="big" id="m-remain">—</p>
+                <p class="muted" id="m-remain-note">Left in the pot</p>
+              </div>
+              <div class="fin-stat fin-progress-wrap">
+                <span class="label">Budget used</span>
+                <div class="fin-progress" id="m-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                  <i id="m-progress-bar"></i>
+                </div>
+                <p class="muted" id="m-progress-pct">0%</p>
+              </div>
+            </div>
+
+            <!-- Budget suggestions -->
+            <div class="fin-grid">
+              <div class="side-card fin-chart-card">
+                <h3>Spending by category</h3>
+                <div class="fin-chart" id="m-cat-chart">
+                  <p class="muted" style="padding:12px 0">Add expenses to see the breakdown.</p>
+                </div>
+                <ul class="fin-legend" id="m-cat-legend"></ul>
+              </div>
+              <div class="side-card fin-ai-card">
+                <h3><span class="hand" style="font-size:1.1rem">Planning tips</span> · Cost savers</h3>
+                <ul class="fin-tips" id="m-ai-tips">
+                  <li class="muted">Log a few expenses and I’ll suggest ways to stretch the budget.</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Contributions + settlements -->
+            <div class="fin-grid">
+              <div class="side-card">
+                <h3>Who paid what</h3>
+                <div id="m-contrib">
+                  <p class="muted">Individual contributions appear here.</p>
+                </div>
+              </div>
+              <div class="side-card">
+                <h3 id="m-bal-title">Settlements</h3>
+                <div class="muted" id="m-bal-list">Nobody owes anything yet</div>
+              </div>
+            </div>
+
+            <!-- Currency converter -->
+            <div id="money-cv"></div>
+
+            <!-- Log / edit expense -->
+            <form class="addbox" id="exp-form" action="trip.html" method="get">
+              <h3 id="exp-form-title">Log an expense</h3>
+              <input type="hidden" id="ex-edit-id" name="edit_id" value="">
+              <div class="row3">
+                <div class="field"><label class="label" for="ex-what">What was it for?</label><div class="in"><input type="text" id="ex-what" name="what" placeholder="Cab, dinner, tickets…" required><span class="ok">✓</span></div></div>
+                <div class="field"><label class="label" for="ex-amt">Amount (₹)</label><div class="in"><input type="number" id="ex-amt" name="amount" min="0.01" step="any" placeholder="0" required><span class="ok">✓</span></div></div>
+                <div class="field"><label class="label" for="ex-who">Paid by</label><div class="in"><input type="text" id="ex-who" name="paid_by" placeholder="Name" required></div></div>
+              </div>
+              <div class="row2">
+                <div class="field">
+                  <label class="label" for="ex-cat">Category</label>
+                  <select id="ex-cat" name="category">
+                    <option value="transport">Transport</option>
+                    <option value="accommodation">Accommodation</option>
+                    <option value="food">Food</option>
+                    <option value="activities">Activities</option>
+                    <option value="miscellaneous" selected>Miscellaneous</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <span class="label">Split</span>
+                  <div class="chips" style="margin-top:8px">
+                    <input type="radio" id="sp1" name="split" value="equal" checked><label for="sp1">Equally</label>
+                    <input type="radio" id="sp2" name="split" value="custom"><label for="sp2">Custom amounts</label>
+                    <input type="radio" id="sp3" name="split" value="none"><label for="sp3">Just me</label>
+                  </div>
+                </div>
+              </div>
+              <div class="field" id="custom-split" style="display:none">
+                <label class="label" for="ex-custom">Who owes what</label>
+                <div class="in"><input type="text" id="ex-custom" name="custom" placeholder="Asha: 500, Ravi: 300"></div>
+                <span class="hint">Type name: amount for each person. The payer covers whatever is left.</span>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+                <button class="btn small" type="submit" id="exp-submit">Add expense</button>
+                <button class="btn small alt" type="button" id="exp-cancel" style="display:none">Cancel edit</button>
+              </div>
+            </form>
+
+            <div class="side-card" id="exp-card" style="display:none">
+              <h3>All expenses</h3>
+              <div class="fin-table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>What</th>
+                      <th>Category</th>
+                      <th>Paid by</th>
+                      <th>Split</th>
+                      <th style="text-align:right">Amount</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="exp-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- PACKING — Phase 5 shared checklist -->
+          <section class="pane" id="pn4">
+            <div class="grp-pack-summary side-card" id="pack-summary">
+              <div class="grp-pack-stats">
+                <div><span class="label">Shared list</span><p class="big" id="pack-count">0 items</p></div>
+                <div><span class="label">Packed</span><p class="big" id="pack-done">0</p></div>
+                <div class="grp-pack-bar-wrap">
+                  <span class="label">Progress</span>
+                  <div class="fin-progress"><i id="pack-progress-bar"></i></div>
+                  <p class="muted" id="pack-progress-pct">0%</p>
+                </div>
+              </div>
+            </div>
+
+            <form class="addbox" id="pack-form" action="trip.html" method="get">
+              <h3 id="pack-form-title">Add to shared packing list</h3>
+              <input type="hidden" id="pk-edit-id" name="edit_id" value="">
+              <div class="row2">
+                <div class="field"><label class="label" for="pk-item">Item</label><div class="in"><input type="text" id="pk-item" name="item" placeholder="What do you need to carry?" required><span class="ok">✓</span></div></div>
+                <div class="field">
+                  <label class="label" for="pk-cat">Category</label>
+                  <select id="pk-cat" name="category">
+                    <option>Clothes</option><option>Documents</option><option>Gadgets</option><option>Medicines</option><option>Other</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label class="label" for="pk-who">Assigned to <span class="muted">(optional)</span></label>
+                <div class="in"><input type="text" id="pk-who" name="assignee" placeholder="Who’s bringing this?"></div>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+                <button class="btn small" type="submit" id="pack-submit">Add item</button>
+                <button class="btn small alt" type="button" id="pack-cancel" style="display:none">Cancel edit</button>
+              </div>
+            </form>
+
+            <div class="side-card starter" id="pack-list" style="display:none"></div>
+
+            <div class="side-card starter">
+              <h3>Starter checklist</h3>
+              <p class="muted" style="margin-bottom:10px;font-size:.82rem">Tick things off as you pack — saved with this trip.</p>
+              <ul class="check">
+                <li><label><input type="checkbox" data-starter="0"><span>ID &amp; ticket copies</span></label></li>
+                <li><label><input type="checkbox" data-starter="1"><span>Phone &amp; charger</span></label></li>
+                <li><label><input type="checkbox" data-starter="2"><span>Power bank</span></label></li>
+                <li><label><input type="checkbox" data-starter="3"><span>Medicines</span></label></li>
+                <li><label><input type="checkbox" data-starter="4"><span>Cash &amp; cards</span></label></li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- CREW / GROUP — Phase 5 Smart Group Travel Assistant -->
+          <section class="pane" id="pn5">
+            <!-- Group coordination tips -->
+            <div class="side-card grp-ai-card">
+              <h3><span class="hand" style="font-size:1.1rem">Planning tips</span> · Group coordination</h3>
+              <ul class="fin-tips" id="grp-ai-tips">
+                <li class="muted">Invite the crew and add a few tasks — suggestions will appear here.</li>
+              </ul>
+            </div>
+
+            <!-- Members -->
+            <form class="addbox" id="crew-form" action="trip.html" method="get">
+              <h3>Invite someone</h3>
+              <div class="row2">
+                <div class="field"><label class="label" for="cr-name">Name</label><div class="in"><input type="text" id="cr-name" name="name" placeholder="Their name" required></div></div>
+                <div class="field"><label class="label" for="cr-mail">Email</label><div class="in"><input type="email" id="cr-mail" name="email" placeholder="friend@example.com" required><span class="ok">✓</span></div><span class="err">Enter a valid email.</span></div>
+              </div>
+              <div class="field">
+                <span class="label">Role</span>
+                <div class="chips" style="margin-top:8px">
+                  <input type="radio" id="ro1" name="role" value="member" checked><label for="ro1">Traveller</label>
+                  <input type="radio" id="ro2" name="role" value="organiser"><label for="ro2">Organiser</label>
+                </div>
+              </div>
+              <button class="btn small" type="submit">Send invite</button>
+              <p id="crew-invite-status" class="muted" role="status" aria-live="polite" hidden></p>
+            </form>
+
+            <div id="crew-list"></div>
+
+            <div class="empty" id="crew-empty">
+              <span class="hand">it's just you</span>
+              <p class="big">No crew yet.</p>
+              <p class="muted" style="margin-top:8px">Invited friends will show up here.</p>
+            </div>
+
+            <!-- Tasks -->
+            <form class="addbox" id="task-form" action="trip.html" method="get">
+              <h3 id="task-form-title">Assign a task</h3>
+              <input type="hidden" id="tk-edit-id" value="">
+              <div class="row2">
+                <div class="field"><label class="label" for="tk-title">Task</label><div class="in"><input type="text" id="tk-title" name="title" placeholder="Book tickets, confirm hotel…" required><span class="ok">✓</span></div></div>
+                <div class="field"><label class="label" for="tk-who">Assign to</label><div class="in"><input type="text" id="tk-who" name="assignee" placeholder="Name" required></div></div>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+                <button class="btn small" type="submit" id="task-submit">Add task</button>
+                <button class="btn small alt" type="button" id="task-cancel" style="display:none">Cancel edit</button>
+              </div>
+            </form>
+
+            <div class="side-card" id="task-card" style="display:none">
+              <h3>Group tasks</h3>
+              <div id="task-list"></div>
+            </div>
+
+            <!-- Announcements / shared notes -->
+            <form class="addbox" id="announce-form" action="trip.html" method="get">
+              <h3>Post a note or announcement</h3>
+              <div class="field">
+                <label class="label" for="an-text">Message</label>
+                <div class="in"><input type="text" id="an-text" name="text" placeholder="Meetup time, packing reminder, good news…" required><span class="ok">✓</span></div>
+              </div>
+              <button class="btn small" type="submit">Post to group</button>
+            </form>
+
+            <div class="side-card" id="announce-card" style="display:none">
+              <h3>Shared notes</h3>
+              <div id="announce-list"></div>
+            </div>
+          </section>
+
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="api-config.js"></script>
+  <script src="app.js"></script>
+  <script src="chatbot.js"></script>
+  <script>
+/* ==========================================================
+   Tripsyc currency converter
+   Live currency converter. Rates: open.er-api.com (no key),
+   fallback api.frankfurter.dev. Last good rates are cached in
+   localStorage so it still works offline.
+   Exposes window.TripSync.mountCurrency and convertCurrency.
+   ========================================================== */
+(function () {
+  'use strict';
+
+  if (!document.querySelector('link[href="currency.css"]')) {
+    var lk = document.createElement('link');
+    lk.rel = 'stylesheet';
+    lk.href = 'currency.css';
+    document.head.appendChild(lk);
+  }
+
+  /* code, name, symbol */
+  var CUR = [
+    ['INR', 'Indian Rupee', '₹'], ['USD', 'US Dollar', '$'], ['EUR', 'Euro', '€'], ['GBP', 'British Pound', '£'],
+    ['AED', 'UAE Dirham', 'د.إ'], ['SGD', 'Singapore Dollar', 'S$'], ['THB', 'Thai Baht', '฿'], ['MYR', 'Malaysian Ringgit', 'RM'],
+    ['IDR', 'Indonesian Rupiah', 'Rp'], ['VND', 'Vietnamese Dong', '₫'], ['JPY', 'Japanese Yen', '¥'], ['CNY', 'Chinese Yuan', '¥'],
+    ['KRW', 'South Korean Won', '₩'], ['HKD', 'Hong Kong Dollar', 'HK$'], ['AUD', 'Australian Dollar', 'A$'], ['NZD', 'New Zealand Dollar', 'NZ$'],
+    ['CAD', 'Canadian Dollar', 'C$'], ['CHF', 'Swiss Franc', 'CHF'], ['SEK', 'Swedish Krona', 'kr'], ['NOK', 'Norwegian Krone', 'kr'],
+    ['DKK', 'Danish Krone', 'kr'], ['TRY', 'Turkish Lira', '₺'], ['SAR', 'Saudi Riyal', '﷼'], ['QAR', 'Qatari Riyal', '﷼'],
+    ['OMR', 'Omani Rial', '﷼'], ['KWD', 'Kuwaiti Dinar', 'KD'], ['EGP', 'Egyptian Pound', 'E£'], ['ZAR', 'South African Rand', 'R'],
+    ['KES', 'Kenyan Shilling', 'KSh'], ['MXN', 'Mexican Peso', 'MX$'], ['BRL', 'Brazilian Real', 'R$'], ['ARS', 'Argentine Peso', '$'],
+    ['LKR', 'Sri Lankan Rupee', 'Rs'], ['NPR', 'Nepalese Rupee', 'Rs'], ['BDT', 'Bangladeshi Taka', '৳'], ['MVR', 'Maldivian Rufiyaa', 'Rf'],
+    ['PHP', 'Philippine Peso', '₱'], ['RUB', 'Russian Ruble', '₽'], ['PLN', 'Polish Zloty', 'zÅ‚'], ['CZK', 'Czech Koruna', 'KÄ']
+  ];
+  var QUICK = ['USD', 'EUR', 'GBP', 'AED', 'SGD', 'THB'];
+  var KEY = 'tripsync_currency_v1';
+  var CACHE_MS = 6 * 3600 * 1000;
+
+  function readStore() {
+    try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s === 'object') return s; } catch (e) {}
+    return {};
+  }
+  function writeStore(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+  function meta(code) {
+    for (var i = 0; i < CUR.length; i++) if (CUR[i][0] === code) return CUR[i];
+    return [code, code, ''];
+  }
+  function esc(s) {
+    var d = document.createElement('div');
+    d.textContent = s == null ? '' : String(s);
+    return d.innerHTML;
+  }
+
+  /* ---------- rates (all relative to USD) ---------- */
+  function fetchJSON(u, ms) {
+    return new Promise(function (resolve, reject) {
+      var ctl = window.AbortController ? new AbortController() : null;
+      var t = setTimeout(function () { if (ctl) ctl.abort(); reject(new Error('timeout')); }, ms || 10000);
+      fetch(u, ctl ? { signal: ctl.signal } : {}).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function (j) { clearTimeout(t); resolve(j); }, function (e) { clearTimeout(t); reject(e); });
+    });
+  }
+  function loadRates(force) {
+    var store = readStore();
+    if (!force && store.rates && store.at && Date.now() - store.at < CACHE_MS) {
+      return Promise.resolve({ rates: store.rates, at: store.at, cached: true });
+    }
+    return fetchJSON('https://open.er-api.com/v6/latest/USD').then(function (j) {
+      if (j.result !== 'success' || !j.rates) throw new Error('bad data');
+      return j.rates;
+    }).catch(function () {
+      return fetchJSON('https://api.frankfurter.dev/v1/latest?base=USD').then(function (j) {
+        var r = j.rates || {}; r.USD = 1;
+        if (!r.INR) throw new Error('bad data');
+        return r;
+      });
+    }).then(function (rates) {
+      var s = readStore(); s.rates = rates; s.at = Date.now(); writeStore(s);
+      return { rates: rates, at: s.at, cached: false };
+    }).catch(function (e) {
+      if (store.rates) return { rates: store.rates, at: store.at, cached: true, stale: true };
+      throw new Error('Could not load exchange rates. Check your internet connection.');
+    });
+  }
+  function convert(rates, amount, from, to) {
+    if (!rates[from] || !rates[to]) return null;
+    return amount / rates[from] * rates[to];
+  }
+  function fmt(n, code) {
+    var big = Math.abs(n) >= 100;
+    var digits = (code === 'JPY' || code === 'KRW' || code === 'VND' || code === 'IDR') ? 0 : (big ? 2 : 4);
+    return Number(n).toLocaleString(code === 'INR' ? 'en-IN' : 'en-US', { minimumFractionDigits: digits === 0 ? 0 : 2, maximumFractionDigits: digits });
+  }
+  function options(sel) {
+    return CUR.map(function (c) {
+      return '<option value="' + c[0] + '"' + (c[0] === sel ? ' selected' : '') + '>' + c[0] + ' · ' + esc(c[1]) + '</option>';
+    }).join('');
+  }
+
+  /* ---------- mount ---------- */
+  function mount(root, opts) {
+    opts = opts || {};
+    if (!root || root.getAttribute('data-cv-mounted')) return;
+    root.setAttribute('data-cv-mounted', '1');
+    var store = readStore();
+    var fromCode = store.from || 'INR';
+    var toCode = store.to || 'USD';
+    root.classList.add('cv');
+    if (opts.compact) root.classList.add('cv-compact');
+
+    root.innerHTML =
+      '<div class="cv-card">' +
+        '<label class="cv-amt"><span class="label">Amount</span>' +
+          '<input type="number" inputmode="decimal" min="0" step="any" value="' + esc(store.amount || 1000) + '" data-role="amount" aria-label="Amount to convert"></label>' +
+        '<div class="cv-langs">' +
+          '<label><span class="label">From</span><select data-role="from">' + options(fromCode) + '</select></label>' +
+          '<button type="button" class="cv-swap" data-role="swap" title="Swap currencies" aria-label="Swap currencies">⇄</button>' +
+          '<label><span class="label">To</span><select data-role="to">' + options(toCode) + '</select></label>' +
+        '</div>' +
+        '<div class="cv-out">' +
+          '<span class="label" data-role="line">—</span>' +
+          '<p class="cv-result" data-role="result">…</p>' +
+          '<p class="cv-rate" data-role="rate"></p>' +
+        '</div>' +
+        '<div class="cv-status" data-role="status" role="status" aria-live="polite"></div>' +
+        '<div class="cv-actions">' +
+          '<button type="button" class="cv-act" data-role="copy">⧉ Copy</button>' +
+          '<button type="button" class="cv-act" data-role="refresh">↻ Refresh rates</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="cv-card">' +
+        '<h3 class="cv-h">Quick view</h3>' +
+        '<p class="cv-note">Your amount in popular travel currencies.</p>' +
+        '<div class="cv-grid" data-role="grid"></div>' +
+      '</div>' +
+      '<div class="cv-card">' +
+        '<h3 class="cv-h">Trip budget helper</h3>' +
+        '<p class="cv-note">See what a daily spend looks like in the local currency.</p>' +
+        '<div class="cv-helper">' +
+          '<label><span class="label">Per day (' + '<span data-role="hc1"></span>)</span><input type="number" min="0" step="any" value="' + esc(store.perDay || 3000) + '" data-role="perday"></label>' +
+          '<label><span class="label">Days</span><input type="number" min="1" max="90" value="' + esc(store.days || 5) + '" data-role="days"></label>' +
+        '</div>' +
+        '<p class="cv-result cv-small" data-role="helper"></p>' +
+      '</div>' +
+      '<p class="cv-note cv-foot">Rates are mid-market and for guidance only. Banks, cards and money changers add fees and a margin, so real rates are usually 1–5% worse.</p>';
+
+    function $(r) { return root.querySelector('[data-role="' + r + '"]'); }
+    var amountEl = $('amount'), fromSel = $('from'), toSel = $('to'), resEl = $('result'), rateEl = $('rate'),
+      lineEl = $('line'), statusEl = $('status'), gridEl = $('grid'), perDay = $('perday'), daysEl = $('days'), helperEl = $('helper');
+    var state = { rates: null, at: 0 };
+    var lastText = '';
+
+    function say(m, bad) { statusEl.textContent = m || ''; statusEl.className = 'cv-status' + (bad ? ' bad' : ''); }
+    function save() {
+      var s = readStore();
+      s.from = fromSel.value; s.to = toSel.value; s.amount = amountEl.value; s.perDay = perDay.value; s.days = daysEl.value;
+      writeStore(s);
+    }
+    function ago(ts) {
+      var m = Math.round((Date.now() - ts) / 60000);
+      if (m < 1) return 'just now';
+      if (m < 60) return m + ' min ago';
+      var h = Math.round(m / 60);
+      return h < 24 ? h + ' h ago' : Math.round(h / 24) + ' d ago';
+    }
+
+    function update() {
+      if (!state.rates) return;
+      var f = fromSel.value, t = toSel.value, a = parseFloat(amountEl.value);
+      var fm = meta(f), tm = meta(t);
+      $('hc1').textContent = f;
+      if (!(a >= 0)) { resEl.textContent = '—'; lineEl.textContent = 'Enter an amount'; rateEl.textContent = ''; gridEl.innerHTML = ''; helperEl.textContent = ''; return; }
+      var out = convert(state.rates, a, f, t), one = convert(state.rates, 1, f, t), back = convert(state.rates, 1, t, f);
+      if (out == null) { say('No rate available for ' + (state.rates[f] ? t : f) + '.', true); return; }
+      lineEl.textContent = fmt(a, f) + ' ' + fm[1] + ' =';
+      resEl.textContent = tm[2] + ' ' + fmt(out, t) + ' ' + t;
+      lastText = fmt(a, f) + ' ' + f + ' = ' + fmt(out, t) + ' ' + t;
+      rateEl.textContent = '1 ' + f + ' = ' + fmt(one, t) + ' ' + t + '  ·  1 ' + t + ' = ' + fmt(back, f) + ' ' + f;
+
+      var codes = QUICK.filter(function (c) { return c !== f; }).slice(0, 6);
+      gridEl.innerHTML = codes.map(function (c) {
+        var v = convert(state.rates, a, f, c);
+        return v == null ? '' : '<button type="button" class="cv-chip" data-to="' + c + '"><small>' + c + '</small><b>' + esc(meta(c)[2]) + ' ' + fmt(v, c) + '</b></button>';
+      }).join('');
+
+      var pd = parseFloat(perDay.value), dn = parseInt(daysEl.value, 10);
+      if (pd >= 0 && dn >= 1) {
+        var daily = convert(state.rates, pd, f, t), total = daily * dn;
+        helperEl.innerHTML = fmt(pd, f) + ' ' + f + '/day ≈ <b>' + fmt(daily, t) + ' ' + t + '</b> per day<br>' +
+          dn + ' days ≈ <b>' + fmt(total, t) + ' ' + t + '</b> (' + fmt(pd * dn, f) + ' ' + f + ')';
+      } else helperEl.textContent = '';
+      save();
+    }
+
+    function load(force) {
+      say(force ? 'Refreshing rates…' : 'Loading live rates…');
+      loadRates(force).then(function (r) {
+        state = r;
+        say(r.stale ? 'Offline: showing rates saved ' + ago(r.at) + '.' : 'Rates updated ' + ago(r.at) + (r.cached ? ' (saved copy)' : '') + '.', !!r.stale);
+        update();
+      }, function (e) { say(e.message, true); resEl.textContent = '—'; });
+    }
+
+    ['input', 'change'].forEach(function (ev) {
+      [amountEl, perDay, daysEl].forEach(function (el) { el.addEventListener(ev, update); });
+    });
+    fromSel.addEventListener('change', update);
+    toSel.addEventListener('change', update);
+    amountEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') update(); });
+
+    root.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b || !root.contains(b)) return;
+      var role = b.getAttribute('data-role');
+      if (role === 'swap') {
+        var f = fromSel.value; fromSel.value = toSel.value; toSel.value = f; update();
+      } else if (role === 'refresh') load(true);
+      else if (role === 'copy') {
+        if (!lastText) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(lastText).then(function () { say('Copied: ' + lastText); }, function () { say('Could not copy.', true); });
+        else say('Could not copy.', true);
+      } else if (b.hasAttribute('data-to')) {
+        toSel.value = b.getAttribute('data-to'); update();
+      }
+    });
+
+    load(false);
+  }
+
+  window.TripSync = window.TripSync || {};
+  window.TripSync.mountCurrency = mount;
+  window.TripSync.convertCurrency = function (amount, from, to) {
+    return loadRates(false).then(function (r) { return convert(r.rates, amount, from, to); });
+  };
+
+  function auto() {
+    var el = document.getElementById('cv-root');
+    if (el) mount(el, {});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', auto);
+  else auto();
+})();
+
+  </script>
+  <script>
+  (function(){function go(){var el=document.getElementById("money-cv");if(el&&window.TripSync&&TripSync.mountCurrency)TripSync.mountCurrency(el,{compact:true});}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();})();
+  </script>
+  <script src="theme.js"></script>
+</body>
+</html>
+

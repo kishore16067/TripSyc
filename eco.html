@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Calculate trip CO2 emissions, compare transport modes, and track your sustainable travel impact.">
+  <title>Eco &amp; Impact · Tripsyc</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="interact.css">
+  <link rel="stylesheet" href="chatbot.css">
+  <link rel="stylesheet" href="eco.css">
+  <link rel="stylesheet" href="premium.css">
+</head>
+<body class="eco-page">
+
+  <header class="topbar">
+    <div class="wrap">
+      <a class="logo" href="index.html"><i></i>Tripsyc</a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="dashboard.html">My Trips</a>
+        <a href="planner.html">Smart Planner</a>
+        <a href="explore.html">Explore</a>
+        <a class="on" href="eco.html">Eco &amp; Impact</a>
+        <a href="stays.html">Find Stays</a>
+        <a href="memories.html">Memories</a>
+        <a href="login.html">Logout</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="app">
+    <aside class="rail" aria-label="Travel desk">
+      <span class="label">Travel desk</span>
+      <a href="dashboard.html">My Trips</a>
+      <a href="planner.html">Smart Planner</a>
+      <a href="explore.html">Explore</a>
+      <a class="on" href="eco.html">Eco &amp; Impact</a>
+      <a href="stays.html">Find Stays</a>
+      <a href="memories.html">Memories</a>
+      <a href="trip.html">Trip planner</a>
+      <a href="translator.html">Translator</a>
+      <a href="currency.html">Currency</a>
+      <span class="label">Account</span>
+      <a href="login.html">Logout</a>
+    </aside>
+
+    <main class="main eco-main">
+      <header class="eco-header">
+        <div>
+          <p class="hand">travel lightly, see more</p>
+          <h2>Eco &amp; Impact</h2>
+          <p class="muted" style="margin-top:6px;max-width:64ch">
+            Calculate emissions from actual route distances, transport mode, and group size. Track how your travel choices compare with flying.
+          </p>
+        </div>
+        <a class="btn" href="#eco-calculator">Calculate CO₂</a>
+      </header>
+
+      <p id="eco-notice" class="eco-notice" role="status" aria-live="polite" hidden></p>
+
+      <!-- Summary KPIs -->
+      <section class="eco-summary" aria-label="Impact summary">
+        <article>
+          <span class="eco-icon" aria-hidden="true">♧</span>
+          <span class="label">Total CO₂ emissions</span>
+          <strong><span id="eco-total-co2">—</span> <small>kg CO₂e</small></strong>
+          <small id="eco-total-sub">Across your recorded trips &amp; activities</small>
+        </article>
+        <article>
+          <span class="eco-icon" aria-hidden="true">↓</span>
+          <span class="label">CO₂ saved vs flying</span>
+          <strong><span id="eco-saved-co2">—</span> <small>kg CO₂e</small></strong>
+          <small id="eco-saved-sub">Compared with taking flights</small>
+        </article>
+        <article>
+          <span class="eco-icon" aria-hidden="true">♣</span>
+          <span class="label">Trees equivalent</span>
+          <strong><span id="eco-trees">—</span> <small>trees / yr</small></strong>
+          <small id="eco-trees-sub">Annual absorption needed to offset</small>
+        </article>
+        <article class="eco-score-card">
+          <span class="eco-icon" aria-hidden="true">✦</span>
+          <span class="label">Eco score</span>
+          <strong><span id="eco-score">—</span> <small>/ 100</small></strong>
+          <small id="eco-score-sub">Weighted by distance &amp; transport mode</small>
+        </article>
+      </section>
+
+      <!-- CO2 Calculator -->
+      <section class="eco-card eco-calc-card" id="eco-calculator" aria-labelledby="eco-calc-title">
+        <div class="eco-card-head">
+          <div>
+            <span class="label">Emissions calculator</span>
+            <h3 id="eco-calc-title">Calculate &amp; log a journey</h3>
+          </div>
+          <span class="muted eco-factor-note">Factors: Flight 0.195 · Car 0.120 · Bus 0.068 · Train 0.035 · Bicycle/Walking 0 kg CO₂e/km</span>
+        </div>
+
+        <form id="eco-calc-form" class="eco-form" novalidate>
+          <div class="eco-form-grid">
+            <div class="field">
+              <label class="label" for="eco-trip-select">Link to trip (optional)</label>
+              <select id="eco-trip-select" name="tripId">
+                <option value="">Standalone calculation</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="label" for="eco-origin">Origin city / place</label>
+              <input type="text" id="eco-origin" name="origin" placeholder="e.g. Chennai" maxlength="120">
+            </div>
+            <div class="field">
+              <label class="label" for="eco-destination">Destination</label>
+              <input type="text" id="eco-destination" name="destination" placeholder="e.g. Madurai" maxlength="120">
+            </div>
+            <div class="field">
+              <label class="label" for="eco-distance">One-way distance (km)</label>
+              <input type="number" id="eco-distance" name="distanceKm" min="0" max="50000" step="1" placeholder="Auto from route if blank">
+            </div>
+            <div class="field">
+              <label class="label" for="eco-mode">Transport mode</label>
+              <select id="eco-mode" name="transportMode" required>
+                <option value="train">Train (0.035 kg/km)</option>
+                <option value="bus">Bus / Coach (0.068 kg/km)</option>
+                <option value="car">Car (0.120 kg/km)</option>
+                <option value="flight">Flight (0.195 kg/km)</option>
+                <option value="bicycle">Bicycle (0 kg/km)</option>
+                <option value="walking">Walking (0 kg/km)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="label" for="eco-travellers">Travellers</label>
+              <input type="number" id="eco-travellers" name="travellers" min="1" max="100" value="1" required>
+            </div>
+            <div class="field">
+              <label class="label" for="eco-date">Travel date (optional)</label>
+              <input type="date" id="eco-date" name="travelDate">
+            </div>
+            <div class="field eco-check-field">
+              <label class="label" for="eco-roundtrip">Journey type</label>
+              <label class="eco-toggle-label">
+                <input type="checkbox" id="eco-roundtrip" name="roundTrip" checked>
+                <span>Round trip (×2 distance)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="eco-form-actions">
+            <button type="submit" class="btn" id="eco-calc-btn">Calculate emissions</button>
+            <button type="button" class="btn alt" id="eco-save-btn" disabled>Save to my impact</button>
+          </div>
+        </form>
+
+        <div id="eco-calc-result" class="eco-calc-result" hidden aria-live="polite">
+          <div class="eco-result-metrics">
+            <div>
+              <span class="label">Total emissions</span>
+              <strong id="res-emissions">0 kg CO₂e</strong>
+              <small id="res-per-traveller"></small>
+            </div>
+            <div>
+              <span class="label">Distance used</span>
+              <strong id="res-distance">0 km</strong>
+              <small id="res-distance-source"></small>
+            </div>
+            <div>
+              <span class="label">Saved vs flying</span>
+              <strong id="res-saved">0 kg CO₂e</strong>
+              <small id="res-trees"></small>
+            </div>
+            <div>
+              <span class="label">Eco score</span>
+              <strong id="res-score">0 / 100</strong>
+              <small id="res-mode-label"></small>
+            </div>
+          </div>
+          <div class="eco-mode-compare">
+            <span class="label">Compare all modes for this distance</span>
+            <div id="res-compare-bars" class="eco-compare-bars"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Charts Grid -->
+      <section class="eco-grid" aria-label="Carbon charts">
+        <article class="eco-card">
+          <div class="eco-card-head">
+            <div>
+              <span class="label">Timeline</span>
+              <h3>Monthly carbon emissions</h3>
+            </div>
+            <span class="chart-unit">kg CO₂e</span>
+          </div>
+          <div class="dashboard-carbon-chart" id="eco-monthly-chart" aria-label="Monthly carbon emissions chart">
+            <span class="chart-loading"><i aria-hidden="true"></i> Loading monthly data…</span>
+          </div>
+        </article>
+
+        <article class="eco-card">
+          <div class="eco-card-head">
+            <div>
+              <span class="label">By transport</span>
+              <h3>Emissions by mode</h3>
+            </div>
+            <span class="chart-unit">kg CO₂e</span>
+          </div>
+          <div id="eco-mode-chart" class="eco-mode-chart">
+            <p class="muted">No transport data recorded yet.</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Trip-wise Emissions -->
+      <section class="eco-card" aria-labelledby="eco-trips-title">
+        <div class="eco-card-head">
+          <div>
+            <span class="label">Trip-wise breakdown</span>
+            <h3 id="eco-trips-title">Emissions per trip</h3>
+          </div>
+          <span class="muted" id="eco-trips-count">0 trips</span>
+        </div>
+        <div id="eco-trip-list" class="eco-trip-list">
+          <p class="muted">Loading your trip emissions…</p>
+        </div>
+      </section>
+
+      <!-- Logged Activities -->
+      <section class="eco-card" aria-labelledby="eco-activities-title">
+        <div class="eco-card-head">
+          <div>
+            <span class="label">Saved calculations</span>
+            <h3 id="eco-activities-title">Your logged travel activities</h3>
+          </div>
+          <span class="muted" id="eco-activities-count">0 logged</span>
+        </div>
+        <div id="eco-activity-list" class="eco-activity-list">
+          <p class="muted">Use the calculator above and click "Save to my impact" to log a journey.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="api-config.js"></script>
+  <script src="app.js"></script>
+  <script src="eco.js"></script>
+  <script src="chatbot.js"></script>
+  <script src="theme.js"></script>
+</body>
+</html>

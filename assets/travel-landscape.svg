@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="600" y1="0" x2="600" y2="760" gradientUnits="userSpaceOnUse"><stop stop-color="#E6F2E7"/><stop offset="1" stop-color="#F4F8F4"/></linearGradient>
+    <linearGradient id="hill" x1="500" y1="250" x2="800" y2="760" gradientUnits="userSpaceOnUse"><stop stop-color="#A9D0B1"/><stop offset="1" stop-color="#38764F"/></linearGradient>
+    <linearGradient id="water" x1="500" y1="470" x2="700" y2="740" gradientUnits="userSpaceOnUse"><stop stop-color="#C0DED1"/><stop offset="1" stop-color="#77AD91"/></linearGradient>
+  </defs>
+  <rect width="1200" height="760" rx="48" fill="url(#sky)"/>
+  <circle cx="930" cy="145" r="70" fill="#F4D890"/>
+  <path d="M0 480 235 235l144 154 187-225 247 278 157-183 230 220v281H0V480Z" fill="#D5E8D7"/>
+  <path d="m0 556 230-217 180 168 167-207 244 258 173-208 206 188v222H0V556Z" fill="url(#hill)"/>
+  <path d="M343 760c45-102 133-174 262-212 81-23 156-20 225 8 83 34 151 102 205 204H343Z" fill="url(#water)"/>
+  <path d="M0 605c166-55 288-38 367 51 31 35 54 69 72 104H0V605Z" fill="#568A60"/>
+  <path d="M999 760c29-102 79-173 150-214 18-11 35-18 51-23v237H999Z" fill="#4F845A"/>
+  <g fill="#205A40"><path d="M161 594c-29 0-52 23-52 52v114h104V646c0-29-23-52-52-52Z"/><path d="M161 500c-41 0-74 33-74 74v40h148v-40c0-41-33-74-74-74Z"/><path d="M1060 532c-24 0-44 20-44 44v184h88V576c0-24-20-44-44-44Z"/><path d="M1060 443c-38 0-69 31-69 69v38h138v-38c0-38-31-69-69-69Z"/></g>
+  <path d="M252 159c91-58 188-60 290-8 61 31 111 33 151 6" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 15"/>
+  <path d="m678 141 33 6-20 24-3-13-10-17Z" fill="#205A40"/>
+  <g fill="#fff" fill-opacity=".75"><path d="M214 111c27-20 62-20 91 0 13 9 31 10 45 1 13-9 30-10 43-2 10 6 15 18 11 29-4 12-15 19-28 19H240c-15 0-27-10-27-23 0-10 4-18 12-24Z"/><path d="M762 245c20-15 45-15 66 0 10 7 23 7 33 1 9-6 22-7 31-1 8 4 11 13 8 21-3 9-11 14-20 14H781c-10 0-20-7-20-17 0-7 1-13 1-18Z"/></g>
+</svg>

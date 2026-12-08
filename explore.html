@@ -1,0 +1,68 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explore India &amp; the world · Tripsyc</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="interact.css">
+  <link rel="stylesheet" href="explore.css">
+  <link rel="stylesheet" href="chatbot.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="logo" href="index.html"><i></i>Tripsyc</a>
+      <nav class="nav">
+        <a href="dashboard.html">My Trips</a>
+        <a href="planner.html">Smart Planner</a><a class="on" href="explore.html">Explore</a>
+        <a href="eco.html">Eco &amp; Impact</a>
+        <a href="stays.html">Find Stays</a>
+        <a href="memories.html">Memories</a>
+        <a href="login.html">Logout</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="app">
+    <aside class="rail">
+      <span class="label">Travel desk</span>
+      <a href="dashboard.html">My Trips</a>
+      <a href="planner.html">Smart Planner</a><a class="on" href="explore.html">Explore</a>
+      <a href="eco.html">Eco &amp; Impact</a>
+      <a href="stays.html">Find Stays</a>
+      <a href="memories.html">Memories</a>
+      <a href="trip.html">Trip planner</a>
+      <a href="translator.html">Translator</a>
+      <span class="label">Account</span>
+      <a href="login.html">Logout</a>
+    </aside>
+
+    <main class="main xp">
+      <div class="xp-top">
+        <div class="xp-search">
+          <input id="xp-q" type="search" placeholder="Search a state, country, city, destination or attraction…" aria-label="Search destinations" autocomplete="off">
+          <button type="button" id="xp-clear" aria-label="Clear search" hidden>✕</button>
+        </div>
+        <div class="xp-quick">
+          <a href="#" class="xp-pill">⌂ Start</a>
+          <a href="#all" class="xp-pill">⌕ Browse all</a>
+          <a href="#recommend" class="xp-pill xp-pill-hot">✦ Trip finder</a>
+        </div>
+      </div>
+      <nav id="xp-crumbs" class="xp-crumbs" aria-label="Breadcrumb"></nav>
+      <div id="xp-root" aria-live="polite"></div>
+      <p class="xp-credit">Photos, summaries, coordinates and nearby places are loaded live from Wikipedia &amp; Wikimedia Commons. Costs are indicative regional estimates, not quotes.</p>
+    </main>
+  </div>
+
+  <script src="api-config.js"></script>
+  <script src="data/india.js"></script>
+  <script src="data/world.js"></script>
+  <script src="app.js"></script>
+  <script src="chatbot.js"></script>
+  <script src="explore.js"></script>
+  <script src="theme.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f4f8f4">
+  <title>Smart trip planner · Tripsyc</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="interact.css">
+  <link rel="stylesheet" href="planner.css">
+  <link rel="stylesheet" href="chatbot.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="logo" href="index.html"><i></i>Tripsyc</a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="dashboard.html">My Trips</a>
+        <a class="on" href="planner.html">Smart Planner</a>
+        <a href="explore.html">Explore</a>
+        <a href="eco.html">Eco &amp; Impact</a>
+        <a href="stays.html">Find Stays</a>
+        <a href="memories.html">Memories</a>
+        <a href="login.html">Logout</a>
+      </nav>
+    </div>
+  </header>
+  <div class="app">
+    <aside class="rail" aria-label="Trip tools">
+      <span class="label">Travel desk</span>
+      <a href="dashboard.html">My Trips</a>
+      <a class="on" href="planner.html">Smart Planner</a>
+      <a href="explore.html">Explore</a>
+      <a href="eco.html">Eco &amp; Impact</a>
+      <a href="stays.html">Find Stays</a>
+      <a href="memories.html">Memories</a>
+      <a href="trip.html">Trip planner</a>
+      <a href="translator.html">Translator</a>
+      <span class="label">Account</span>
+      <a href="login.html">Logout</a>
+    </aside>
+    <main class="main planner-main">
+      <header class="planner-intro">
+        <div>
+          <p class="eyebrow">A thoughtful starting point for your next journey</p>
+          <h1>Plan a trip that fits you.</h1>
+          <p class="muted">Share your route, dates, group and travel style. Compare three day-by-day suggestions with cost and emissions estimates.</p>
+        </div>
+        <span class="planner-mark" aria-hidden="true">✳</span>
+      </header>
+
+      <form class="planner-form side-card" id="smart-planner-form">
+        <div class="planner-form-heading"><span class="step-number">01</span><div><h2>Your journey</h2><p class="muted">Tell us the essentials. You can refine the saved trip later.</p></div></div>
+        <div class="planner-fields">
+          <div class="field"><label class="label" for="p-scope">Where are you travelling?</label><select id="p-scope" name="scope" required><option value="India">Within India</option><option value="International">International</option></select></div>
+          <div class="field"><label class="label" for="p-country">Country</label><input id="p-country" name="country" value="India" required maxlength="80"></div>
+          <div class="field"><label class="label" for="p-state">State / region <span class="muted">(if relevant)</span></label><input id="p-state" name="state" placeholder="Tamil Nadu" maxlength="80"></div>
+          <div class="field"><label class="label" for="p-from">Starting location</label><input id="p-from" name="startLocation" placeholder="City or airport" required maxlength="100"></div>
+          <div class="field"><label class="label" for="p-destination">Destination</label><input id="p-destination" name="destination" placeholder="City or region" required maxlength="100"></div>
+          <div class="field"><label class="label" for="p-date">Travel date</label><input id="p-date" name="travelDate" type="date" required></div>
+          <div class="field"><label class="label" for="p-days">Number of days</label><input id="p-days" name="days" type="number" min="1" max="30" value="3" required></div>
+          <div class="field"><label class="label" for="p-travellers">Travellers</label><input id="p-travellers" name="travellers" type="number" min="1" max="100" value="2" required></div>
+          <div class="field"><label class="label" for="p-budget">Budget per traveller (₹)</label><input id="p-budget" name="budget" type="number" min="0" max="100000000" step="500" placeholder="Leave blank for a guide estimate"></div>
+          <div class="field"><label class="label" for="p-transport">Preferred transportation</label><select id="p-transport" name="transport" required><option value="mixed">Open to a mix</option><option value="train">Train</option><option value="bus">Bus / coach</option><option value="flight">Flight</option><option value="car">Car</option><option value="other">Other</option></select></div>
+          <div class="field planner-preferences"><label class="label" for="p-preferences">Travel preferences</label><textarea id="p-preferences" name="preferences" maxlength="800" placeholder="For example: nature, accessible routes, vegetarian food, slow mornings"></textarea></div>
+        </div>
+        <div class="planner-actions"><button class="btn btn-go" id="planner-submit" type="submit"><span>Generate my options</span></button><span class="muted">All prices and emissions are estimates, not live bookings.</span></div>
+        <div class="planner-loading" id="planner-loading" hidden role="status"><span class="spinner" aria-hidden="true"></span> Building your plan options…</div>
+        <p class="planner-status" id="planner-status" role="status" aria-live="polite" hidden></p>
+      </form>
+
+      <section class="planner-results" id="planner-results" hidden aria-labelledby="planner-results-title">
+        <div class="planner-results-heading"><div><p class="eyebrow">Three ways to travel</p><h2 id="planner-results-title">Choose the pace that feels right.</h2></div><span class="source-badge" id="planner-source"></span></div>
+        <p class="planner-notice" id="planner-notice" role="note"></p>
+        <div class="planner-options" id="planner-options"></div>
+        <div class="planner-save-row"><p class="muted" id="planner-selected-label" aria-live="polite"></p><button class="btn btn-go" id="planner-save" type="button">Save selected trip</button></div>
+      </section>
+      <p class="planner-footnote">Use official sources to confirm entry rules, safety information, opening hours, transport schedules, prices, and accommodation availability before you travel.</p>
+    </main>
+  </div>
+  <script src="api-config.js"></script>
+  <script src="app.js"></script>
+  <script src="theme.js"></script>
+  <script src="chatbot.js"></script>
+  <script src="planner.js"></script>
+</body>
+</html>

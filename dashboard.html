@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My trips · Tripsyc</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="interact.css">
+  <link rel="stylesheet" href="chatbot.css">
+  <link rel="stylesheet" href="premium.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="wrap">
+      <a class="logo" href="index.html"><i></i>Tripsyc</a>
+      <nav class="nav">
+        <a class="on" href="dashboard.html">My Trips</a>
+        <a href="explore.html">Explore</a><a href="eco.html">Eco &amp; Impact</a>
+        <a href="stays.html">Find Stays</a>
+        <a href="memories.html">Memories</a>
+        <a href="login.html">Logout</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="app">
+    <aside class="rail">
+      <span class="label">Travel desk</span>
+      <a class="on" href="dashboard.html">My Trips</a>
+      <a href="explore.html">Explore</a><a href="eco.html">Eco &amp; Impact</a>
+      <a href="stays.html">Find Stays</a>
+      <a href="memories.html">Memories</a>
+      <a href="trip.html">Trip planner</a>
+      <a href="translator.html">Translator</a>
+      <span class="label">Account</span>
+      <a href="login.html">Logout</a>
+    </aside>
+
+    <main class="main">
+      <header>
+        <div>
+          <p class="hand">your travel desk</p>
+          <h2>Your trips</h2>
+        </div>
+        <a class="btn" href="explore.html">+ New trip</a>
+      </header>
+
+      <div class="counters">
+        <div class="counter"><span class="label">Upcoming</span><b id="c-up">0</b></div>
+        <div class="counter"><span class="label">Pending votes</span><b id="c-votes">0</b></div>
+        <div class="counter"><span class="label">You owe</span><b id="c-owe">₹0</b></div>
+        <div class="counter"><span class="label">Trips done</span><b id="c-done">0</b></div>
+      </div>
+
+      <section class="dashboard-insights" aria-label="Your travel overview" aria-busy="true">
+        <div class="dashboard-insight-heading">
+          <div><span class="label">At a glance</span><h2>Your travel impact</h2></div>
+          <a class="insights-link" href="eco.html">View Eco &amp; Impact <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="dashboard-insight-grid">
+          <article class="insight-card"><span class="insight-icon" aria-hidden="true">⌖</span><span class="label">Total trips</span><strong id="overview-trips">—</strong><small>Across your trip collection</small></article>
+          <article class="insight-card"><span class="insight-icon" aria-hidden="true">₹</span><span class="label">Tracked expenses</span><strong id="overview-expenses">—</strong><small>From expenses saved to your trips</small></article>
+          <article class="insight-card"><span class="insight-icon" aria-hidden="true">♧</span><span class="label">Carbon emissions</span><strong><span id="overview-emissions">—</span><small> kg CO₂e</small></strong><small>Your recorded travel activities</small></article>
+          <article class="insight-card insight-score"><span class="insight-icon" aria-hidden="true">✦</span><span class="label">Eco score</span><strong id="overview-score">—</strong><small>Points earned from sustainable choices</small></article>
+        </div>
+        <div class="dashboard-chart-card">
+          <div class="dashboard-chart-heading"><div><span class="label">Your footprint</span><h3>Monthly carbon emissions</h3></div><span class="chart-unit">kg CO₂e</span></div>
+          <div class="dashboard-carbon-chart" id="dashboard-carbon-chart" aria-label="Loading your carbon history"><span class="chart-loading"><i aria-hidden="true"></i> Loading your impact…</span></div>
+        </div>
+      </section>
+
+      <div class="trip-filters" role="group" aria-label="Filter trips">
+        <button type="button" class="trip-filter is-active" data-trip-filter="all" aria-pressed="true">All trips</button>
+        <button type="button" class="trip-filter" data-trip-filter="upcoming" aria-pressed="false">Upcoming</button>
+        <button type="button" class="trip-filter" data-trip-filter="past" aria-pressed="false">Previous</button>
+      </div>
+
+      <section class="side-card plan-pulse" id="plan-pulse" aria-labelledby="plan-pulse-title" hidden>
+        <div class="pulse-heading">
+          <div>
+            <span class="label">A helpful nudge for your next trip</span>
+            <h2 id="plan-pulse-title">Plan pulse</h2>
+            <p class="muted" id="pulse-summary" aria-live="polite"></p>
+          </div>
+          <a class="btn small" id="pulse-open-trip" href="trip.html">Open trip plan</a>
+        </div>
+        <div class="pulse-layout">
+          <div class="pulse-progress-card">
+            <span class="label">Trip basics</span>
+            <strong id="pulse-count">0 of 5 set</strong>
+            <div class="pulse-track" role="progressbar" aria-label="Trip planning checklist progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <i id="pulse-bar"></i>
+            </div>
+            <p class="muted">A quick checklist, not a score. Stay and memory planning are optional.</p>
+          </div>
+          <div class="pulse-steps" id="pulse-steps"></div>
+        </div>
+        <div class="pulse-extras" aria-label="Optional trip ideas">
+          <a class="btn small alt" id="pulse-find-stay" href="stays.html">Find a stay</a>
+          <a class="btn small alt" id="pulse-memories" href="memories.html">Start a memory album</a>
+        </div>
+      </section>
+
+      <section class="side-card" style="margin-bottom:28px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <div><span class="label">Your collection</span><h2 style="margin:4px 0">Saved destinations</h2></div>
+          <a class="btn small alt" href="explore.html">Explore</a>
+        </div>
+        <p class="muted" id="saved-destination-empty" style="margin-top:12px">Save places from Explore to keep them with your account.</p>
+        <div id="saved-destination-list" style="margin-top:12px"></div>
+      </section>
+
+      <div class="tickets" id="trip-list" style="display:none;margin-bottom:30px"></div>
+
+      <div class="empty" id="trips-empty" style="margin-bottom:30px">
+        <div class="luggage"></div>
+        <span class="hand">nothing packed yet</span>
+        <p class="big">No trips yet.</p>
+        <p style="margin:12px 0 20px">Pick a destination to start your first trip, or join a friend's with an invite code.</p>
+        <a class="btn" href="explore.html">Explore &amp; plan a trip</a>
+      </div>
+
+      <div class="two-col" style="grid-template-columns:1fr 1fr">
+        <form class="addbox" action="trip.html" method="get">
+          <h3>Got an invite code?</h3>
+          <div class="field">
+            <label class="label" for="code">Invite code</label>
+            <div class="in"><input type="text" id="code" name="code" placeholder="e.g. ABC-1234" pattern="[A-Za-z]{3,4}-[0-9]{4}" required><span class="ok">✓</span></div>
+            <span class="hint">3–4 letters, a dash, then 4 digits.</span>
+            <span class="err">That code doesn't look right — check with your friend.</span>
+          </div>
+          <button class="btn small pine" type="submit">Join trip</button>
+        </form>
+
+        <div id="ghost-wrap">
+          <span class="label">Your trips will look like this</span>
+          <article class="ticket ghost" style="grid-template-columns:110px 1fr;margin-top:10px">
+            <div class="date"><b>--</b><span class="label">Month</span></div>
+            <div class="body" style="border-right:0">
+              <div class="sk w40"></div><div class="sk w90"></div><div class="sk w70"></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="api-config.js"></script>
+  <script src="app.js"></script>
+  <script src="dashboard-overview.js"></script>
+  <script src="chatbot.js"></script>
+  <script src="theme.js"></script>
+</body>
+</html>
+

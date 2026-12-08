@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New trip · Tripsyc</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="interact.css">
+  <link rel="stylesheet" href="chatbot.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="wrap">
+      <a class="logo" href="index.html"><i></i>Tripsyc</a>
+      <nav class="nav">
+        <a href="dashboard.html">My Trips</a>
+        <a href="planner.html">Smart Planner</a><a class="on" href="explore.html">Explore</a>
+        <a href="eco.html">Eco &amp; Impact</a>
+        <a href="stays.html">Find Stays</a>
+        <a href="memories.html">Memories</a>
+        <a href="login.html">Logout</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="app">
+    <aside class="rail">
+      <span class="label">Travel desk</span>
+      <a href="dashboard.html">My Trips</a>
+      <a href="planner.html">Smart Planner</a><a class="on" href="explore.html">Explore</a>
+      <a href="eco.html">Eco &amp; Impact</a>
+      <a href="stays.html">Find Stays</a>
+      <a href="memories.html">Memories</a>
+      <a href="trip.html">Trip planner</a>
+      <a href="translator.html">Translator</a>
+      <span class="label">Account</span>
+      <a href="login.html">Logout</a>
+    </aside>
+
+    <main class="main">
+      <header>
+        <div>
+          <p class="hand">fill in the ticket</p>
+          <h2 id="create-trip-title">Open a new trip</h2>
+        </div>
+      </header>
+
+      <div class="launch">
+        <form id="trip-form" action="trip.html" method="get">
+
+          <div class="form-card" style="margin-bottom:28px">
+            <span class="label">01 · The basics</span>
+            <div class="field" style="margin-top:14px">
+              <label class="label" for="f-name">Trip name</label>
+              <div class="in"><input type="text" id="f-name" name="name" placeholder="Give the trip a name" minlength="3" required><span class="ok">✓</span></div>
+              <span class="hint">Something your friends will recognise.</span>
+              <span class="err">At least 3 characters, please.</span>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label class="label" for="f-from">Leaving from <span class="muted">(optional)</span></label>
+                <div class="in"><input type="text" id="f-from" name="from" placeholder="City"></div>
+              </div>
+              <div class="field">
+                <label class="label" for="f-to">Going to</label>
+                <div class="in"><input type="text" id="f-to" name="to" placeholder="City or place" required><span class="ok">✓</span></div>
+                <span class="err">Where are you headed?</span>
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label class="label" for="f-start">Start date</label>
+                <div class="in"><input type="date" id="f-start" name="start" required></div>
+              </div>
+              <div class="field">
+                <label class="label" for="f-end">End date</label>
+                <div class="in"><input type="date" id="f-end" name="end" required></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-card" style="margin-bottom:28px">
+            <span class="label">02 · Crew &amp; money</span>
+            <div class="field" style="margin-top:14px">
+              <label class="label" for="f-size">How many people are going?</label>
+              <div class="in"><input type="number" id="f-size" name="size" min="1" max="30" placeholder="Including you" required><span class="ok">✓</span></div>
+              <span class="err">Enter a number between 1 and 30.</span>
+            </div>
+            <div class="field">
+              <span class="label">Budget style</span>
+              <div class="picks" style="margin-top:8px">
+                <input type="radio" id="b1" name="tier" value="backpacker"><label for="b1"><b>Backpacker</b><span>Hostels, buses, street food</span></label>
+                <input type="radio" id="b2" name="tier" value="comfort" checked><label for="b2"><b>Comfort</b><span>Good stays, a few treats</span></label>
+                <input type="radio" id="b3" name="tier" value="luxe"><label for="b3"><b>Treat yourself</b><span>Nice hotels, no counting</span></label>
+              </div>
+            </div>
+            <div class="field">
+              <label class="label" for="f-budget">Budget per person (₹) <span class="muted">(optional)</span></label>
+              <div class="in"><input type="number" id="f-budget" name="budget" min="0" step="1" placeholder="Total you'd like to spend"></div>
+            </div>
+          </div>
+
+          <div class="form-card" style="margin-bottom:28px">
+            <span class="label">03 · Vibe</span>
+            <div class="field" style="margin-top:14px">
+              <span class="label">Travel mood <span class="muted">(pick any)</span></span>
+              <div class="chips" style="margin-top:8px">
+                <input type="checkbox" id="m1" name="mood" value="beach"><label for="m1">Beach</label>
+                <input type="checkbox" id="m2" name="mood" value="mountains"><label for="m2">Mountains</label>
+                <input type="checkbox" id="m3" name="mood" value="food"><label for="m3">Food</label>
+                <input type="checkbox" id="m4" name="mood" value="heritage"><label for="m4">Heritage</label>
+                <input type="checkbox" id="m5" name="mood" value="adventure"><label for="m5">Adventure</label>
+                <input type="checkbox" id="m6" name="mood" value="chill"><label for="m6">Chill</label>
+              </div>
+            </div>
+            <div class="field">
+              <span class="label">Who can edit the plan?</span>
+              <div class="chips" style="margin-top:8px">
+                <input type="radio" id="p1" name="perm" value="everyone" checked><label for="p1">Everyone</label>
+                <input type="radio" id="p2" name="perm" value="admins"><label for="p2">Only organisers</label>
+              </div>
+            </div>
+            <div class="field">
+              <label class="label" for="f-notes">Notes for the crew <span class="muted">(optional)</span></label>
+              <textarea id="f-notes" name="notes" placeholder="Anything people should know before voting…"></textarea>
+            </div>
+          </div>
+
+          <div class="form-card" style="margin-bottom:28px">
+            <span class="label">04 · Invite friends <span class="muted">(optional)</span></span>
+            <div class="invite-row" style="margin-top:14px">
+              <div class="field"><label class="label" for="i1">Friend 1</label><div class="in"><input type="email" id="i1" name="invite1" placeholder="friend@example.com"><span class="ok">✓</span></div></div>
+              <div class="field"><label class="label" for="i2">Friend 2</label><div class="in"><input type="email" id="i2" name="invite2" placeholder="friend@example.com"><span class="ok">✓</span></div></div>
+              <div class="field"><label class="label" for="i3">Friend 3</label><div class="in"><input type="email" id="i3" name="invite3" placeholder="friend@example.com"><span class="ok">✓</span></div></div>
+              <div class="field"><label class="label" for="i4">Friend 4</label><div class="in"><input type="email" id="i4" name="invite4" placeholder="friend@example.com"><span class="ok">✓</span></div></div>
+            </div>
+          </div>
+
+          <button class="btn btn-go" type="submit">Create trip</button>
+          <a class="btn alt" href="dashboard.html" style="margin-left:10px">Cancel</a>
+        </form>
+
+        <aside class="sticky">
+          <div class="side-card">
+            <h3>Ready to launch?</h3>
+            <ul class="todo">
+              <li class="t-name">Name your trip</li>
+              <li class="t-to">Pick a destination</li>
+              <li class="t-start">Choose a start date</li>
+              <li class="t-end">Choose an end date</li>
+              <li class="t-size">Say how many are going</li>
+            </ul>
+            <p class="locked muted" style="margin-top:14px;font-size:.82rem">The Create button unlocks once everything above is ticked.</p>
+            <p class="unlocked" style="margin-top:14px">All set — you're good to go ✈</p>
+          </div>
+          <div class="side-card" style="background:var(--mustard)">
+            <span class="label">Next up</span>
+            <h3 style="margin-top:6px">Add stops, ideas and expenses on the trip page.</h3>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script src="api-config.js"></script>
+  <script src="app.js"></script>
+  <script src="chatbot.js"></script>
+  <script src="theme.js"></script>
+</body>
+</html>
+

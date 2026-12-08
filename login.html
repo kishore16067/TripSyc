@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log in · Tripsyc</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="interact.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="wrap">
+      <a class="logo" href="index.html"><i></i>Tripsyc</a>
+      <nav class="nav"><a href="index.html">Home</a></nav>
+    </div>
+  </header>
+
+  <main class="auth">
+    <aside class="side">
+      <span class="stamp-note">Check-in open</span>
+      <div>
+        <h1>Your crew is already waiting.</h1>
+        <p style="margin-top:18px;max-width:38ch">Log in to see your trips, or create an account and start planning the next one.</p>
+      </div>
+      <p class="hand" style="color:var(--paper)">bags packed? almost.</p>
+    </aside>
+
+    <div class="panel">
+      <div class="form-card">
+        <div class="tabs">
+          <a class="on" href="#login">Log in</a>
+          <a href="#join">Sign up</a>
+        </div>
+
+        <div class="auth-forms">
+
+          <form id="login" action="dashboard.html" method="get" data-server-auth="1" novalidate>
+            <h2 style="font-size:2rem;margin-bottom:20px">Welcome back</h2>
+            <div class="auth-feedback" id="login-feedback" role="alert" aria-live="polite" hidden></div>
+            <div class="field" id="l-email-field">
+              <label class="label" for="l-email">Email</label>
+              <div class="in"><input type="email" id="l-email" name="email" placeholder="you@example.com" autocomplete="email" required><span class="ok" aria-hidden="true">✓</span></div>
+              <span class="hint">The email you signed up with.</span>
+              <span class="err" id="l-email-err">Please enter a valid email address.</span>
+            </div>
+            <div class="field" id="l-pass-field">
+              <label class="label" for="l-pass">Password</label>
+              <div class="in"><input type="password" id="l-pass" name="password" placeholder="Your password" autocomplete="current-password" required><span class="ok" aria-hidden="true">✓</span></div>
+              <span class="hint">Enter your account password.</span>
+              <span class="err" id="l-pass-err">Password is required.</span>
+            </div>
+            <button class="btn" id="login-submit" type="submit" style="width:100%">Log in</button>
+            <p class="muted" style="margin-top:16px;text-align:center">New here? <a href="#join"><b>Create an account</b></a></p>
+          </form>
+
+          <form id="join" action="dashboard.html" method="get" novalidate>
+            <h2 style="font-size:2rem;margin-bottom:20px">Create your account</h2>
+            <div class="auth-feedback" id="join-feedback" role="alert" aria-live="polite" hidden></div>
+            <div class="field">
+              <label class="label" for="j-name">Full name</label>
+              <div class="in"><input type="text" id="j-name" name="name" placeholder="Your name" minlength="2" required><span class="ok">✓</span></div>
+              <span class="hint">This is what your crew will see.</span>
+              <span class="err">Please enter your name.</span>
+            </div>
+            <div class="field">
+              <label class="label" for="j-email">Email</label>
+              <div class="in"><input type="email" id="j-email" name="email" placeholder="you@example.com" required><span class="ok">✓</span></div>
+              <span class="hint">We'll send trip invites here.</span>
+              <span class="err">Please enter a valid email address.</span>
+            </div>
+            <div class="field">
+              <label class="label" for="j-pass">Password</label>
+              <div class="in"><input type="password" id="j-pass" name="password" placeholder="Make it a good one" minlength="8" required><span class="ok">✓</span></div>
+              <span class="hint">At least 8 characters.</span>
+              <span class="err">Password needs at least 8 characters.</span>
+            </div>
+            <div class="field">
+              <label class="label" for="j-city">Home city <span class="muted">(optional)</span></label>
+              <div class="in"><input type="text" id="j-city" name="city" placeholder="Where do you usually fly from?"></div>
+            </div>
+            <button class="btn pine" id="join-submit" type="submit" style="width:100%">Create account</button>
+            <p class="muted" style="margin-top:16px;text-align:center">Already have one? <a href="#login"><b>Log in</b></a></p>
+          </form>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="api-config.js"></script>
+  <script src="app.js"></script>
+  <script src="theme.js"></script>
+</body>
+</html>
+

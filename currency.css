@@ -1,0 +1,65 @@
+/* ==========================================================
+   TripSync — currency.css
+   Reuses theme variables from style.css
+   ========================================================== */
+.cv { max-width: 760px; }
+.cv-card {
+  background: var(--card); border: var(--line); box-shadow: 4px 4px 0 var(--ink);
+  padding: 20px; margin-bottom: 22px;
+}
+.cv-h { font-size: 1.2rem; margin-bottom: 4px; }
+.cv-note { font-size: .78rem; color: var(--ink-soft); margin-bottom: 10px; }
+.cv-foot { margin-top: 4px; }
+
+.cv label { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.cv select, .cv input[type=number] {
+  width: 100%; font: inherit; font-size: .9rem; color: var(--ink);
+  background: var(--paper); border: var(--line); border-radius: 8px; padding: 9px 10px;
+  background-image: none;
+}
+.cv select:focus, .cv input:focus { outline: 3px solid var(--mustard); }
+.cv-amt { margin-bottom: 14px; }
+.cv-amt input { font-size: 1.5rem; font-family: 'Fraunces', serif; font-weight: 800; }
+
+.cv-langs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: end; margin-bottom: 14px; }
+.cv-swap {
+  width: 40px; height: 40px; border: var(--line); border-radius: 50%; background: var(--mustard);
+  font-size: 1.1rem; cursor: pointer; color: var(--ink); box-shadow: 2px 2px 0 var(--ink);
+  transition: transform .12s, box-shadow .12s;
+}
+.cv-swap:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
+
+.cv-out { padding: 14px; border: var(--line); border-radius: 10px; background: var(--paper); }
+.cv-result { font: 800 1.9rem/1.2 'Fraunces', serif; margin: 6px 0 8px; word-break: break-word; }
+.cv-result.cv-small { font: 500 .95rem/1.6 'Space Mono', monospace; margin: 10px 0 0; }
+.cv-rate { font-size: .74rem; color: var(--ink-soft); }
+.cv-status { font-size: .78rem; margin: 10px 0 0; min-height: 1em; color: var(--pine); font-weight: 700; }
+.cv-status.bad { color: var(--stamp); }
+
+.cv-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.cv-act {
+  font: 700 .72rem 'Space Mono', monospace; padding: 6px 11px; border: var(--line); border-radius: 99px;
+  background: var(--card); cursor: pointer; color: var(--ink);
+}
+.cv-act:hover { background: var(--mustard); }
+
+.cv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.cv-chip {
+  display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 10px 12px;
+  border: var(--line); border-radius: 10px; background: var(--paper); cursor: pointer; color: var(--ink);
+  font: inherit; transition: background .12s, transform .12s;
+}
+.cv-chip:hover { background: var(--mustard); transform: translate(-1px, -1px); }
+.cv-chip small { font-size: .68rem; letter-spacing: .1em; color: var(--ink-soft); font-weight: 700; }
+.cv-chip b { font-size: .9rem; word-break: break-word; }
+
+.cv-helper { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.cv-compact .cv-card { padding: 12px; margin-bottom: 14px; box-shadow: 3px 3px 0 var(--ink); }
+.cv-compact .cv-result { font-size: 1.4rem; }
+
+@media (max-width: 520px) {
+  .cv-langs { grid-template-columns: 1fr; }
+  .cv-swap { justify-self: center; transform: rotate(90deg); }
+  .cv-helper { grid-template-columns: 1fr; }
+}
