@@ -46,6 +46,8 @@
 .tr-status.bad { color: var(--stamp); }
 
 .tr-out { margin-top: 14px; padding: 14px; border: var(--line); border-radius: 10px; background: var(--paper); }
+.tr-out-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.tr-provider { font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
 .tr-result { font-size: 1.2rem; line-height: 1.5; margin: 6px 0 12px; word-break: break-word; font-family: 'Fraunces', serif; font-weight: 500; }
 .tr-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .tr-act {
@@ -53,6 +55,7 @@
   background: var(--card); cursor: pointer; color: var(--ink);
 }
 .tr-act:hover { background: var(--mustard); }
+.tr-act.is-speaking { background: var(--stamp); color: #fff; }
 
 .tr-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 .tr-tab {
@@ -68,15 +71,22 @@
 }
 .tr-phrase:hover { background: var(--pine); color: var(--paper); }
 
+.tr-recent-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.tr-recent-row { display: flex; align-items: center; gap: 6px; border-bottom: 1px dotted var(--ink-soft); }
+.tr-recent-row:last-child { border-bottom: 0; }
 .tr-recent {
-  display: block; width: 100%; text-align: left; padding: 9px 4px; border: 0; background: transparent;
-  border-bottom: 1px dotted var(--ink-soft); cursor: pointer; color: var(--ink); font: inherit; font-size: .82rem;
+  display: block; flex: 1; min-width: 0; text-align: left; padding: 9px 4px; border: 0; background: transparent;
+  cursor: pointer; color: var(--ink); font: inherit; font-size: .82rem;
 }
-.tr-recent:last-child { border-bottom: 0; }
 .tr-recent:hover { background: var(--paper-2); }
 .tr-recent small { display: block; color: var(--ink-soft); font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; }
 .tr-recent span { display: block; color: var(--ink-soft); }
 .tr-recent b { display: block; }
+.tr-recent-del {
+  flex: 0 0 auto; width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent;
+  color: var(--ink-soft); cursor: pointer; font-size: .85rem;
+}
+.tr-recent-del:hover { background: var(--paper-2); color: var(--stamp); }
 
 /* full-screen "show to a local" view */
 .tr-full {

@@ -44,25 +44,53 @@ app.use("/api/state", require("./routes/state.routes"));
 app.use("/api/profile", require("./routes/profile.routes"));
 app.use("/api/chat", require("./routes/chat.routes"));
 app.use("/api/destinations", require("./routes/destinations.routes"));
+app.use("/api/hidden-gems", require("./routes/hidden-gems.routes"));
 app.use("/api/stays", require("./routes/stays.routes"));
 app.use("/api/memories", require("./routes/memories.routes"));
+app.use("/api/translate", require("./routes/translate.routes"));
+app.use("/api/command-centre", require("./routes/command-centre.routes"));
 app.use("/api/trips/:tripId/itinerary", require("./routes/itinerary.routes"));
 app.use("/api/trips/:tripId/expenses", require("./routes/expenses.routes"));
 app.use("/api/trips/:tripId/travel-details", require("./routes/travel-details.routes"));
 app.use("/api/trips", require("./routes/trips.routes"));
 app.use("/api", (req, res) => res.status(404).json({ error: "API endpoint not found." }));
-const ALLOWED_STATIC_EXT = /\.(html|css|js|svg|png|jpg|jpeg|webp|gif|ico)$/i;
-const BLOCKED_STATIC_PREFIX = /^\/(backend|node_modules|\.git|\.vscode|\.neuron)(\/|$)/i;
-const BLOCKED_ROOT_BACKEND_JS = /^\/(env|email\.service(\.test)?|trip\.schema|trips\.(controller|routes))\.js$/i;
+const PUBLIC_HTML_OR_CSS = /^\/[a-z0-9_-]+\.(html|css)$/i;
+const PUBLIC_ROOT_JS = new Set([
+  "/api-config.js",
+  "/app.js",
+  "/chatbot.js",
+  "/command-centre.js",
+  "/dashboard-overview.js",
+  "/eco.js",
+  "/explore.js",
+  "/hidden-gems.js",
+  "/memories.js",
+  "/planner.js",
+  "/stays.js",
+  "/theme.js",
+  "/translator.js",
+  "/translator-speech.js",
+]);
+const PUBLIC_DATA_FILES = new Set(["/data/india.js", "/data/world.js", "/data/hidden-gems.js"]);
+const PUBLIC_ASSET_FILE = /^\/assets\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(svg|png|jpg|jpeg|webp|gif|ico)$/i;
 
 app.use((req, res, next) => {
-  const reqPath = req.path;
-  if (reqPath === "/") return next();
-  if (BLOCKED_STATIC_PREFIX.test(reqPath) || BLOCKED_ROOT_BACKEND_JS.test(reqPath)) {
+  let decodedPath;
+  try {
+    decodedPath = decodeURIComponent(req.path);
+  } catch {
     return res.status(404).json({ error: "Not found." });
   }
-  const isAllowedDir = reqPath.startsWith("/assets/") || reqPath.startsWith("/data/") || !reqPath.slice(1).includes("/");
-  if (isAllowedDir && ALLOWED_STATIC_EXT.test(reqPath)) {
+  if (decodedPath.includes("..") || decodedPath.includes("\\") || decodedPath.includes("\0")) {
+    return res.status(404).json({ error: "Not found." });
+  }
+  if (
+    decodedPath === "/" ||
+    PUBLIC_HTML_OR_CSS.test(decodedPath) ||
+    PUBLIC_ROOT_JS.has(decodedPath) ||
+    PUBLIC_DATA_FILES.has(decodedPath) ||
+    PUBLIC_ASSET_FILE.test(decodedPath)
+  ) {
     return next();
   }
   return res.status(404).json({ error: "Not found." });

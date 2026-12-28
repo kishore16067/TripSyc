@@ -15,6 +15,16 @@ const parsed = z.object({
   RESEND_API_KEY: z.string().optional().default(""),
   EMAIL_FROM: z.string().optional().default(""),
   APP_BASE_URL: z.string().url().default("http://localhost:5000"),
+  MYMEMORY_EMAIL: z.string().optional().default(""),
+  LIBRETRANSLATE_URL: z.string().optional().default(""),
+  LIBRETRANSLATE_API_KEY: z.string().optional().default(""),
+  MAP_TILE_URL: z.string().optional().default("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"),
+  MAP_TILE_ATTRIBUTION: z.string().optional().default("Tiles &copy; Esri &mdash; Source: Esri, HERE, Garmin, USGS, OpenStreetMap contributors"),
+  MAP_FALLBACK_TILE_URL: z.string().optional().default("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}"),
+  MAP_FALLBACK_TILE_ATTRIBUTION: z.string().optional().default("Tiles &copy; Esri"),
+  MAP_NOMINATIM_URL: z.string().optional().default("https://nominatim.openstreetmap.org"),
+  MAP_OSRM_URL: z.string().optional().default("https://router.project-osrm.org"),
+  MAP_OVERPASS_URL: z.string().optional().default("https://overpass-api.de/api/interpreter"),
 }).safeParse(process.env);
 
 if (!parsed.success) {

@@ -59,6 +59,29 @@ test("trip invitation surfaces meaningful error when Resend rejects the request"
   }
 });
 
+test("trip invitation surfaces clear guidance for Resend sandbox 403 restrictions", async () => {
+  const originalFetch = global.fetch;
+  global.fetch = async () => ({
+    ok: false,
+    status: 403,
+    json: async () => ({ message: "You can only send testing emails to your own email address." }),
+  });
+  try {
+    await assert.rejects(
+      sendTripInvitation({
+        to: "otherperson@gmail.com",
+        recipientName: "Friend",
+        inviterName: "Owner",
+        tripName: "Trip",
+        inviteCode: "ABC-1234",
+      }),
+      { status: 502, message: /Resend sandbox restriction.*verify a custom domain/i }
+    );
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
+
 test("trip invitation fails clearly when the email provider is not configured", async () => {
   const apiKey = env.RESEND_API_KEY;
   const from = env.EMAIL_FROM;

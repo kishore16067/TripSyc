@@ -58,6 +58,8 @@ async function sendTripInvitation({ to, recipientName, inviterName, tripName, in
     let message;
     if (response.status === 401) {
       message = "The email provider rejected its API credentials. Check RESEND_API_KEY.";
+    } else if (response.status === 403 && /only send testing emails|verify a domain/i.test(providerDetail)) {
+      message = "Resend sandbox restriction: EMAIL_FROM uses an unverified sender (such as onboarding@resend.dev), which can only email your own Resend account address. Verify a custom domain in Resend and set EMAIL_FROM to an address on that domain to invite any recipient.";
     } else if (response.status === 403) {
       message = providerDetail
         ? "The email provider rejected the sender or recipient: " + providerDetail

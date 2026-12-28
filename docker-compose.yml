@@ -1,19 +1,15 @@
 services:
-  db:
-    image: postgres:17-alpine
-    environment:
-      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in backend/.env}
-      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in backend/.env}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in backend/.env}
+  app:
+    image: node:24-bookworm-slim
+    working_dir: /app/backend
+    command: sh -c "npm install && npx prisma generate && npx prisma db push && node server.js"
     ports:
-      - "127.0.0.1:5432:5432"
+      - "5000:5000"
     volumes:
-      - tripsyc-postgres:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
+      - .:/app
+      - tripsyc-sqlite:/app/backend/database
+    env_file:
+      - ./backend/.env
 
 volumes:
-  tripsyc-postgres:
+  tripsyc-sqlite:

@@ -25,6 +25,8 @@ model User {
   memoryAlbums    MemoryAlbum[]
   travelMemories  TravelMemory[]
   ecoActivities   EcoActivity[]
+  submittedHiddenGems HiddenGem[] @relation("HiddenGemSubmitter")
+  reviewedHiddenGems  HiddenGem[] @relation("HiddenGemReviewer")
 }
 
 model Session {
@@ -419,4 +421,31 @@ model EcoActivity {
 
   @@index([userId, createdAt])
   @@index([tripId])
+}
+
+model HiddenGem {
+  id             String    @id @default(uuid())
+  submittedById  String
+  reviewedById   String?
+  name           String
+  state          String    @default("")
+  country        String
+  description    String
+  budgetPerDay   Float?
+  tags           Json      @default("[]")
+  latitude       Float?
+  longitude      Float?
+  imagePath      String    @default("")
+  imageMimeType  String    @default("")
+  imageName      String    @default("")
+  status         String    @default("pending")
+  moderationNote String    @default("")
+  reviewedAt     DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  submittedBy    User      @relation("HiddenGemSubmitter", fields: [submittedById], references: [id], onDelete: Cascade)
+  reviewedBy     User?     @relation("HiddenGemReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([submittedById, createdAt])
 }

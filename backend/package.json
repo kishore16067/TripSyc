@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node --test",
+    "test": "node --test --test-concurrency=1",
     "db:generate": "prisma generate",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
@@ -18,7 +18,7 @@
   "license": "ISC",
   "type": "commonjs",
   "engines": {
-    "node": ">=20.19"
+    "node": ">=24.0.0"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "7.10.1",

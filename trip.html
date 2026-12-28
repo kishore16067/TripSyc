@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="planner.css">
   <link rel="stylesheet" href="chatbot.css">
   <link rel="stylesheet" href="currency.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="command-centre.css">
 </head>
 <body>
 
@@ -64,6 +66,8 @@
         <div class="saved-plan-heading"><div><span class="eyebrow">Your saved plan</span><h2 id="saved-smart-plan-title">Smart itinerary</h2></div><button class="btn small alt" type="button" id="trip-export-pdf">Print / save as PDF</button></div>
         <div id="saved-plan-content"></div>
       </section>
+
+      <section id="command-centre-root" hidden aria-label="Interactive Travel Command Centre"></section>
 
       <div class="tabset">
         <input type="radio" name="tab" id="tb1" checked>
@@ -692,6 +696,8 @@
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();})();
   </script>
   <script src="theme.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="command-centre.js"></script>
 </body>
 </html>
 
