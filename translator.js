@@ -90,8 +90,121 @@
     return String(base).replace(/\/+$/, '');
   }
 
-  /* ---------- translation via backend /api/translate ---------- */
+  /* ---------- translation via backend /api/translate (+ browser fallback) ---------- */
   var translationCache = {};
+
+  function detectScriptBrowser(text) {
+    var s = String(text || '');
+    var checks = [
+      ['ta', /[\u0B80-\u0BFF]/g], ['te', /[\u0C00-\u0C7F]/g], ['kn', /[\u0C80-\u0CFF]/g],
+      ['ml', /[\u0D00-\u0D7F]/g], ['gu', /[\u0A80-\u0AFF]/g], ['pa', /[\u0A00-\u0A7F]/g],
+      ['or', /[\u0B00-\u0B7F]/g], ['bn', /[\u0980-\u09FF]/g], ['hi', /[\u0900-\u097F]/g],
+      ['ja', /[\u3040-\u30FF]/g], ['ko', /[\uAC00-\uD7AF\u1100-\u11FF]/g], ['zh-CN', /[\u4E00-\u9FFF]/g],
+      ['ru', /[\u0400-\u04FF]/g], ['ar', /[\u0600-\u06FF]/g]
+    ];
+    var best = 'en', bestN = 0;
+    for (var i = 0; i < checks.length; i++) {
+      var m = s.match(checks[i][1]);
+      var n = m ? m.length : 0;
+      if (n > bestN) { bestN = n; best = checks[i][0]; }
+    }
+    if (best === 'bn' && /[\u09F0\u09F1]/.test(s)) best = 'as';
+    if (best === 'ar' && /[\u0679\u0688\u0691\u06BA\u06D2\u06C1\u06BE\u06AF\u067E\u0686\u0698]/.test(s)) best = 'ur';
+    return best;
+  }
+
+  function chunkTextBrowser(text, maxLen) {
+    var clean = String(text || '').trim();
+    if (clean.length <= maxLen) return [clean];
+    var parts = clean.match(/[^.!?\n]+[.!?\n]*/g) || [clean];
+    var chunks = [], current = '';
+    for (var i = 0; i < parts.length; i++) {
+      var part = parts[i];
+      if ((current + part).length > maxLen && current) {
+        chunks.push(current.trim());
+        current = '';
+      }
+      while (part.length > maxLen) {
+        var slice = part.slice(0, maxLen);
+        var cut = slice.lastIndexOf(' ');
+        var splitAt = cut > maxLen * 0.5 ? cut : maxLen;
+        chunks.push(part.slice(0, splitAt).trim());
+        part = part.slice(splitAt).trimStart();
+      }
+      current += part;
+    }
+    if (current.trim()) chunks.push(current.trim());
+    return chunks;
+  }
+
+  function translateViaGoogleBrowser(text, from, to) {
+    var url = 'https://translate.googleapis.com/translate_a/single?client=gtx' +
+      '&sl=' + encodeURIComponent(from || 'auto') +
+      '&tl=' + encodeURIComponent(to) +
+      '&dt=t&q=' + encodeURIComponent(text);
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error('Google HTTP ' + r.status);
+      return r.json();
+    }).then(function (data) {
+      if (!Array.isArray(data) || !Array.isArray(data[0])) {
+        throw new Error('Invalid Google translation response.');
+      }
+      var out = data[0].map(function (p) {
+        return Array.isArray(p) && typeof p[0] === 'string' ? p[0] : '';
+      }).join('').trim();
+      if (!out) throw new Error('Empty Google translation.');
+      return {
+        text: out,
+        detected: typeof data[2] === 'string' ? data[2] : '',
+        provider: 'Google Translate (direct)',
+        cached: false
+      };
+    });
+  }
+
+  function translateViaMyMemoryBrowser(text, from, to) {
+    var resolvedFrom = (!from || from === 'auto') ? detectScriptBrowser(text) : from;
+    if (resolvedFrom === to) {
+      return Promise.resolve({ text: text.trim(), detected: resolvedFrom, provider: 'MyMemory (direct)', cached: false });
+    }
+    var chunks = chunkTextBrowser(text, 450);
+    return chunks.reduce(function (chain, part) {
+      return chain.then(function (acc) {
+        var url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(part) +
+          '&langpair=' + encodeURIComponent(resolvedFrom + '|' + to);
+        return fetch(url).then(function (r) {
+          if (!r.ok) throw new Error('MyMemory HTTP ' + r.status);
+          return r.json();
+        }).then(function (data) {
+          var status = Number(data && data.responseStatus);
+          var out = data && data.responseData && data.responseData.translatedText;
+          if (status === 429 || /MYMEMORY WARNING/i.test(out || '')) {
+            throw new Error('MyMemory rate limit reached.');
+          }
+          if (status !== 200 || !out || !String(out).trim()) {
+            throw new Error('MyMemory could not translate that text.');
+          }
+          acc.push(String(out).trim());
+          return acc;
+        });
+      });
+    }, Promise.resolve([])).then(function (parts) {
+      return {
+        text: parts.join(' ').replace(/\s+/g, ' ').trim(),
+        detected: (!from || from === 'auto') ? resolvedFrom : from,
+        provider: 'MyMemory (direct)',
+        cached: false
+      };
+    });
+  }
+
+  function translateViaBrowserFallback(text, from, to, originalErr) {
+    return translateViaGoogleBrowser(text, from, to).catch(function () {
+      return translateViaMyMemoryBrowser(text, from, to);
+    }).catch(function () {
+      throw originalErr || new Error('Translation failed. Please wait a moment and try again.');
+    });
+  }
 
   function translate(text, from, to) {
     var clean = String(text || '').trim();
@@ -120,7 +233,9 @@
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (body) {
         if (!r.ok) {
-          throw new Error((body && body.error) || ('Translation failed (HTTP ' + r.status + ').'));
+          var err = new Error((body && body.error) || ('Translation failed (HTTP ' + r.status + ').'));
+          err.status = r.status;
+          throw err;
         }
         if (!body || !body.text) {
           throw new Error('Translation service returned an empty result.');
@@ -138,8 +253,15 @@
       if (e && e.name === 'AbortError') {
         throw new Error('The translation request timed out. Please try again.');
       }
-      if (e instanceof TypeError) {
-        throw new Error('Could not reach the Tripsyc server. Check that the backend is running and you are online.');
+      // If server is rate-limited/unavailable on shared cloud IPs (429/502/503/504)
+      // or unreachable, retry directly from the user's browser IP.
+      var shouldFallback = (e instanceof TypeError) ||
+        (e && (e.status === 429 || e.status === 502 || e.status === 503 || e.status === 504));
+      if (shouldFallback) {
+        return translateViaBrowserFallback(clean, from, to, e).then(function (fallbackResult) {
+          translationCache[cacheKey] = fallbackResult;
+          return fallbackResult;
+        });
       }
       throw e;
     }).finally(function () {
