@@ -35,14 +35,7 @@ app.get("/api/health", (req, res) => {
 app.get("/api/test", (req, res) => {
   res.json({ success: true, message: "Tripsyc API is working." });
 });
-app.get("/api/health/ready", async (req, res, next) => {
-  try {
-    await prisma.$queryRaw`SELECT 1`;
-    res.json({ success: true, database: "connected" });
-  } catch (error) {
-    next(error);
-  }
-});
+app.use("/api/health", require("./routes/health.routes"));
 
 app.use("/api/auth", require("./routes/auth.routes"));
 app.use("/api/planner", require("./routes/planner.routes"));
@@ -58,6 +51,22 @@ app.use("/api/trips/:tripId/expenses", require("./routes/expenses.routes"));
 app.use("/api/trips/:tripId/travel-details", require("./routes/travel-details.routes"));
 app.use("/api/trips", require("./routes/trips.routes"));
 app.use("/api", (req, res) => res.status(404).json({ error: "API endpoint not found." }));
+const ALLOWED_STATIC_EXT = /\.(html|css|js|svg|png|jpg|jpeg|webp|gif|ico)$/i;
+const BLOCKED_STATIC_PREFIX = /^\/(backend|node_modules|\.git|\.vscode|\.neuron)(\/|$)/i;
+const BLOCKED_ROOT_BACKEND_JS = /^\/(env|email\.service(\.test)?|trip\.schema|trips\.(controller|routes))\.js$/i;
+
+app.use((req, res, next) => {
+  const reqPath = req.path;
+  if (reqPath === "/") return next();
+  if (BLOCKED_STATIC_PREFIX.test(reqPath) || BLOCKED_ROOT_BACKEND_JS.test(reqPath)) {
+    return res.status(404).json({ error: "Not found." });
+  }
+  const isAllowedDir = reqPath.startsWith("/assets/") || reqPath.startsWith("/data/") || !reqPath.slice(1).includes("/");
+  if (isAllowedDir && ALLOWED_STATIC_EXT.test(reqPath)) {
+    return next();
+  }
+  return res.status(404).json({ error: "Not found." });
+});
 app.use(express.static(webRoot, { dotfiles: "ignore", index: "index.html" }));
 app.use((req, res) => res.status(404).json({ error: "Not found." }));
 app.use(errorHandler);

@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: tripsyc
+    env: node
+    region: oregon
+    plan: free
+    buildCommand: cd backend && npm install && npx prisma generate
+    startCommand: cd backend && node server.js
+    healthCheckPath: /api/health/ready
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "10000"
+      - key: DATABASE_URL
+        value: "file:/opt/render/project/backend/database/tripsyc.db"
+      - key: SESSION_COOKIE_NAME
+        value: tripsyc_session
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: CORS_ORIGINS
+        value: https://tripsyc.onrender.com
+      - key: APP_BASE_URL
+        value: https://tripsyc.onrender.com
+      - key: AI_PROVIDER_BASE_URL
+        value: https://api.openai.com/v1
+      - key: AI_PROVIDER_MODEL
+        value: gpt-4o-mini
+      # These must be set manually in Render dashboard (sync: false):
+      - key: AI_PROVIDER_API_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+    disk:
+      name: tripsyc-db
+      mountPath: /opt/render/project/backend/database
+      sizeGB: 1
